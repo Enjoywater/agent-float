@@ -216,7 +216,7 @@ Choose `Reply View` in the menu.
 See what needs you outside agent sessions, such as pull requests ready to merge or replies that arrived, in the same panel. The app does not produce this data; it only reads the output of a command you choose. **It is off by default.**
 
 - A `To check` group appears right below `Awaiting you`. Clicking a row opens its `https` link in the default browser. The panel never merges or approves anything
-- The collapsed pill and summary row end with a `To-do N` box. When many other counts leave too little room, the box shows only the number. The border light, `ASK`, and `NEW` are session signals, so to-dos never turn them on
+- The collapsed pill and summary row end with a small square and the number of to-dos. Round dots are sessions; squares are `To check`. Color means status, so this square uses the text color. When many other counts leave too little room, the whole summary row shrinks slightly. The border light, `ASK`, and `NEW` are session signals, so to-dos never turn them on
 - The end of the list shows the data's age, such as `As of 3 min ago`, and an optional note. While the board is on, the panel expands even with no sessions
 
 ### Set the Command
@@ -262,7 +262,7 @@ The command must print one JSON object to standard output and exit with 0.
 | `items[].level` | `ready` is green, `failed` red, `attention` orange. Any other value is gray |
 | `items[].detail` · `at` | Optional second line, and the time (ISO 8601 with a time zone) that elapsed time counts from |
 | `items[].url` | Optional. Rows with anything other than `https` are not clickable |
-| `items[].count` | Optional. Defaults to 1, and values outside 1–9,999 count as the nearest limit. `N` is the sum |
+| `items[].count` | Optional. Defaults to 1, and values outside 1–9,999 count as the nearest limit. The number of to-dos is their sum |
 
 ### Limits
 

@@ -1,28 +1,20 @@
 import AgentFloatCore
 import SwiftUI
 
-/// How a summary with the to-do box is reduced to fit the fixed-width panel.
-/// The pill uses the same form, so opening it neither changes its content nor starts from a glass wider than the panel.
-struct SummaryFit: Equatable {
-    var showsTodoLabel = true
-    var scale: CGFloat = 1
-
-    /// Drop the box's label first; scaling is the last resort for many or multi-digit counts.
-    static func choose(for summary: PillSummary, width: (SummaryFit) -> CGFloat) -> SummaryFit {
-        guard summary.todo > 0, width(SummaryFit()) > Layout.summaryWidth else { return SummaryFit() }
-        let unlabeled = SummaryFit(showsTodoLabel: false)
-        return SummaryFit(showsTodoLabel: false, scale: min(1, Layout.summaryWidth / width(unlabeled)))
-    }
-}
-
 /// Reuse the summary in pill and panel so expansion reads as an enlarged pill (spec §4.10).
 struct SummaryRow: View {
     let summary: PillSummary
     /// No default: a caller that forgets it would draw a crowded row that is cut at both ends.
-    let fit: SummaryFit
+    let scale: CGFloat
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.paintedGlassTone) private var paintedTone
+
+    /// Shrink a row that the to-do count makes too wide for the fixed-width panel. The pill uses the same scale,
+    /// so its glass never starts wider than the panel. Rows without to-dos keep their size, however wide they are.
+    static func scale(for summary: PillSummary, width: CGFloat) -> CGFloat {
+        summary.todo > 0 ? min(1, Layout.summaryWidth / width) : 1
+    }
 
     var body: some View {
         HStack(spacing: 10) {
@@ -50,19 +42,29 @@ struct SummaryRow: View {
                     item(color: Palette.gray, count: summary.unknown)
                 }
             }
-            if summary.todo > 0 { TodoBadge(count: summary.todo, showsLabel: fit.showsTodoLabel) }
+            if summary.todo > 0 {
+                // To-dos are not a session state: no status color, and a little more distance than between states.
+                item(count: summary.todo) { BoardMark() }
+                    .padding(.leading, 4)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(LanguageSettings.shared.strings.board.todo(summary.todo))
+            }
         }
         .font(.system(size: 12.5, weight: .semibold).monospacedDigit())
         // Scaling is only visual; report the reduced width so nothing reserves the original one.
         .fixedSize()
-        .scaleEffect(fit.scale)
-        .frame(width: fit.scale < 1 ? Layout.summaryWidth : nil)
+        .scaleEffect(scale)
+        .frame(width: scale < 1 ? Layout.summaryWidth : nil)
         .animation(Motion.isReduced(systemReduceMotion) ? Motion.crossfade : Motion.spring, value: summary)
     }
 
     private func item(color: Color, count: Int) -> some View {
+        item(count: count) { Circle().fill(color).frame(width: 7, height: 7) }
+    }
+
+    private func item(count: Int, @ViewBuilder mark: () -> some View) -> some View {
         HStack(spacing: 5) {
-            Circle().fill(color).frame(width: 7, height: 7)
+            mark()
             Text("\(count)").contentTransition(.numericText(value: Double(count)))
         }
     }

@@ -1,8 +1,9 @@
 import AgentFloatCore
 
-/// Copy for the status board: its group, pill box, footer, and the command dialog.
+/// Copy for the status board: its group, footer, and the command dialog.
 struct BoardStrings: Sendable {
     let toCheck: String
+    /// Spoken only; the pill shows a mark and the number.
     let todo: @Sendable (Int) -> String
     let asOf: @Sendable (BoardAge) -> String
     let unreadable: String
@@ -33,7 +34,7 @@ struct BoardStrings: Sendable {
 
     static let en = BoardStrings(
         toCheck: "To check",
-        todo: { "To-do \($0)" },
+        todo: { $0 == 1 ? "1 to-do" : "\($0) to-dos" },
         asOf: { age in
             switch age {
             case .now: "As of just now"

@@ -40,7 +40,7 @@ final class PanelPresentation {
     var isListVisible = false
     var anchorsTrailing = true
     var pillWidth: CGFloat = Layout.pillHeight
-    var summaryFit = SummaryFit()
+    var summaryScale: CGFloat = 1
     var panelHeight: CGFloat = Layout.panelChromeHeight
     var listHeight: CGFloat = 0
     var glassContrast = GlassContrast.outline
@@ -470,9 +470,8 @@ final class PanelController: NSObject {
     // MARK: Content changes
 
     private func modelDidChange() {
-        presentation.summaryFit = SummaryFit.choose(for: model.summary) { fit in
-            Self.measurePill(pillMeasurer, summary: model.summary, fit: fit).width - Layout.pillPadding * 2
-        }
+        let fullWidth = Self.measurePill(pillMeasurer, summary: model.summary).width - Layout.pillPadding * 2
+        presentation.summaryScale = SummaryRow.scale(for: model.summary, width: fullWidth)
         switch phase {
         case .collapsed:
             resizePill()
@@ -1027,11 +1026,11 @@ final class PanelController: NSObject {
     // MARK: Measurement
 
     private func pillSize() -> CGSize {
-        Self.measurePill(pillMeasurer, summary: model.summary, fit: presentation.summaryFit)
+        Self.measurePill(pillMeasurer, summary: model.summary, scale: presentation.summaryScale)
     }
 
-    private static func measurePill(_ measurer: NSHostingView<PillMeasure>, summary: PillSummary, fit: SummaryFit = SummaryFit()) -> CGSize {
-        measurer.rootView = PillMeasure(summary: summary, fit: fit)
+    private static func measurePill(_ measurer: NSHostingView<PillMeasure>, summary: PillSummary, scale: CGFloat = 1) -> CGSize {
+        measurer.rootView = PillMeasure(summary: summary, scale: scale)
         return CGSize(width: ceil(measurer.fittingSize.width), height: Layout.pillHeight)
     }
 
@@ -1083,10 +1082,10 @@ private final class HoverTracker: NSResponder {
 /// Measure the same collapsed pill shape offscreen.
 struct PillMeasure: View {
     let summary: PillSummary
-    var fit = SummaryFit()
+    var scale: CGFloat = 1
 
     var body: some View {
-        SummaryRow(summary: summary, fit: fit).pillChrome()
+        SummaryRow(summary: summary, scale: scale).pillChrome()
     }
 }
 

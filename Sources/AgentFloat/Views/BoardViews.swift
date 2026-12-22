@@ -1,7 +1,15 @@
 import AgentFloatCore
 import SwiftUI
 
-/// One status-board item. A square marker keeps it apart from session rows, whose dots mean agent state.
+/// The mark of everything on the status board, in the pill and in its rows; dots mean agent state.
+/// A square looks larger than a dot of the same width, so it is 1 pt smaller. Whole points keep it square on 1x displays.
+struct BoardMark: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: 1.75).frame(width: 6, height: 6)
+    }
+}
+
+/// One status-board item.
 struct BoardRow: View {
     let item: BoardItem
     let now: Date
@@ -12,8 +20,9 @@ struct BoardRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 9) {
-            RoundedRectangle(cornerRadius: 2)
-                .fill(Palette.marker(for: item.level))
+            BoardMark()
+                .foregroundStyle(Palette.marker(for: item.level))
+                // Center it where session rows have their dot.
                 .frame(width: 7, height: 7)
                 .padding(.top, 5)
             VStack(alignment: .leading, spacing: 2) {
@@ -78,22 +87,5 @@ struct BoardFooter: View {
         guard let snapshot = board.snapshot else { return strings.unreadable }
         let age = strings.asOf(BoardAge(since: snapshot.generatedAt, now: now))
         return [age, snapshot.footnote].compactMap(\.self).joined(separator: " · ")
-    }
-}
-
-/// Outlined instead of tinted: colored tags such as ASK mean a session is waiting.
-struct TodoBadge: View {
-    let count: Int
-    var showsLabel = true
-
-    var body: some View {
-        let title = LanguageSettings.shared.strings.board.todo(count)
-        Text(verbatim: showsLabel ? title : "\(count)")
-            .font(.system(size: 11, weight: .semibold).monospacedDigit())
-            .contentTransition(.numericText(value: Double(count)))
-            .padding(.vertical, 1)
-            .padding(.horizontal, 6)
-            .overlay { RoundedRectangle(cornerRadius: 6).strokeBorder(lineWidth: 1.25) }
-            .accessibilityLabel(title)
     }
 }

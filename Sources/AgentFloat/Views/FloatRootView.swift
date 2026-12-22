@@ -71,7 +71,7 @@ struct FloatRootView: View {
         let style = presentation.glassContrast.style(glass: glassTone)
         return VStack(spacing: 0) {
             // Only the summary is a drag handle; making the list draggable would consume row clicks (spec §4.8).
-            SummaryRow(summary: model.summary, fit: presentation.summaryFit)
+            SummaryRow(summary: model.summary, scale: presentation.summaryScale)
                 // Pill width comes from this row's ideal width; prevent wrapping during narrow transition frames.
                 .fixedSize()
                 .padding(.horizontal, expanded ? Layout.headerPadding : Layout.pillPadding)

@@ -34,6 +34,12 @@ struct StatusCommandTests {
         #expect(dialog.alert.buttons.map(\.keyEquivalent) == ["\r", "\u{1b}"])
     }
 
+    /// The pill shows only a mark and a number, so this label is all VoiceOver has to go on.
+    @Test func spokenToDoCountInBothLanguages() {
+        #expect([1, 7].map(Strings.ko.board.todo) == ["할 일 1", "할 일 7"])
+        #expect([1, 7].map(Strings.en.board.todo) == ["1 to-do", "7 to-dos"])
+    }
+
     @Test func boardAgeInBothLanguages() {
         let ages: [BoardAge] = [.now, .minutes(3), .hours(2), .days(1), .days(4)]
         #expect(ages.map(Strings.ko.board.asOf) == ["방금 기준", "3분 전 기준", "2시간 전 기준", "1일 전 기준", "4일 전 기준"])

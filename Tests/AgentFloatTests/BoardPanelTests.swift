@@ -108,13 +108,15 @@ private struct FixedProvider: AgentProvider {
     }
 
     @Test func aCrowdedSummaryNeverOutgrowsThePanel() async {
-        let sessions = [(AgentStatus.waiting, 13), (.running, 3), (.done, 5), (.unknown, 1)].flatMap { status, count in
+        let sessions = [(AgentStatus.waiting, 13), (.running, 13), (.done, 15), (.unknown, 11)].flatMap { status, count in
             (0..<count).map { Self.session("\(status)-\($0)", status) }
         }
         let (model, controller) = await panel(sessions)
         model.setFailures([sessions[0].key])
         for count in [1, 25, 9_999] {
             model.setBoard(Self.content(1, each: count))
+            // Prove the counts are crowded; otherwise the next check would pass without any scaling.
+            #expect(NSHostingView(rootView: PillMeasure(summary: model.summary)).fittingSize.width > Layout.panelWidth)
             #expect(controller.panel.frame.width <= Layout.panelWidth)
             controller.debugExpand()
             #expect(controller.panel.frame.width == Layout.panelWidth)
@@ -125,7 +127,7 @@ private struct FixedProvider: AgentProvider {
     @Test func aRowWithoutToDosIsNeverReduced() {
         let crowded = PillSummary(waiting: 12, running: 13, done: 14, unknown: 15, ask: true, new: true, failed: 11)
         // With the feature off the row must look as if it did not exist, however wide it is.
-        #expect(SummaryFit.choose(for: crowded) { _ in Layout.summaryWidth * 2 } == SummaryFit())
+        #expect(SummaryRow.scale(for: crowded, width: Layout.summaryWidth * 2) == 1)
     }
 
     @Test func expansionIsReportedForRefreshing() async {
