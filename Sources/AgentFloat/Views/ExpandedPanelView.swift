@@ -6,18 +6,21 @@ struct ExpandedPanelView: View {
     let groups: [SessionGroup]
     var failed: [AgentSession] = []
     let unseen: Set<SessionKey>
+    var board: BoardContent? = nil
     let listHeight: CGFloat
     let canNavigate: (AgentSession) -> Bool
     let onActivate: (AgentSession) -> Void
     var note: (AgentSession) -> RowNote? = { _ in nil }
     var inline: InlineReply? = nil
     var selectedKey: SessionKey? = nil
+    /// No default: a caller that forgets it would leave rows that look clickable but do nothing.
+    let onOpenLink: (URL) -> Void
 
     var body: some View {
         // Use a separate minute clock only while expanded, preserving collapsed idle CPU.
         TimelineView(.periodic(from: .now, by: Motion.labelTick)) { context in
             ScrollView(.vertical) {
-                SessionListContent(groups: groups, failed: failed, unseen: unseen, now: context.date, canNavigate: canNavigate, onActivate: onActivate, note: note, inline: inline, selectedKey: selectedKey)
+                SessionListContent(groups: groups, failed: failed, unseen: unseen, board: board, now: context.date, canNavigate: canNavigate, onActivate: onActivate, note: note, inline: inline, selectedKey: selectedKey, onOpenLink: onOpenLink)
             }
             .scrollBounceBehavior(.basedOnSize)
             .frame(height: listHeight)
@@ -40,25 +43,38 @@ struct SessionListContent: View {
     let groups: [SessionGroup]
     var failed: [AgentSession] = []
     let unseen: Set<SessionKey>
+    var board: BoardContent? = nil
     let now: Date
     let canNavigate: (AgentSession) -> Bool
     let onActivate: (AgentSession) -> Void
     var note: (AgentSession) -> RowNote? = { _ in nil }
     var inline: InlineReply? = nil
     var selectedKey: SessionKey? = nil
+    var onOpenLink: (URL) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !failed.isEmpty {
-                header(LanguageSettings.shared.strings.reply.needsReview, count: failed.count)
-                    .foregroundStyle(Palette.failText(on: paintedTone))
-                rows(failed)
+            ForEach(PanelSection.ordered(failed: failed, groups: groups, board: board)) { section in
+                switch section {
+                case let .failed(sessions):
+                    header(LanguageSettings.shared.strings.reply.needsReview, count: section.count)
+                        .foregroundStyle(Palette.failText(on: paintedTone))
+                    rows(sessions)
+                case let .sessions(group):
+                    header(Self.title(of: group.status), count: section.count)
+                        .foregroundStyle(.secondary)
+                    rows(group.sessions)
+                case let .board(content):
+                    VStack(alignment: .leading, spacing: 0) {
+                        header(LanguageSettings.shared.strings.board.toCheck, count: section.count)
+                            .foregroundStyle(.secondary)
+                        rows(content.items)
+                    }
+                    // Old data stays readable but must not look current.
+                    .opacity(content.isStale ? 0.5 : 1)
+                }
             }
-            ForEach(groups, id: \.status) { group in
-                header(Self.title(of: group.status), count: group.sessions.count)
-                    .foregroundStyle(.secondary)
-                rows(group.sessions)
-            }
+            if let board { BoardFooter(board: board, now: now) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -74,6 +90,13 @@ struct SessionListContent: View {
         .padding(.top, 8)
         .padding(.horizontal, 10)
         .padding(.bottom, 3)
+    }
+
+    private func rows(_ items: [BoardItem]) -> some View {
+        VStack(alignment: .leading, spacing: Layout.rowGap) {
+            ForEach(items) { BoardRow(item: $0, now: now, onOpen: onOpenLink) }
+        }
+        .opacity(inline?.center.openKey == nil ? 1 : 0.55)
     }
 
     /// Separate highlighted rows so waiting and hovered backgrounds do not merge visually.

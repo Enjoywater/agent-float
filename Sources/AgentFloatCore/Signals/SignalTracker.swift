@@ -6,11 +6,13 @@ public struct PillSummary: Equatable, Sendable {
     public let ask: Bool, new: Bool
     /// Interrupted/mismatched delivery count persists until acknowledged (v1.2 design §4.7).
     public let failed: Int
+    /// Status-board total; never part of attention because the border light means a session is waiting.
+    public let todo: Int
     public var attention: Bool { ask || new || failed > 0 }
     public var isEmpty: Bool { waiting + running + done + unknown + failed == 0 }
 
     // Expose construction to the app target and previews because implicit memberwise init is internal.
-    public init(waiting: Int, running: Int, done: Int, unknown: Int, ask: Bool, new: Bool, failed: Int = 0) {
+    public init(waiting: Int, running: Int, done: Int, unknown: Int, ask: Bool, new: Bool, failed: Int = 0, todo: Int = 0) {
         self.waiting = waiting
         self.running = running
         self.done = done
@@ -18,6 +20,7 @@ public struct PillSummary: Equatable, Sendable {
         self.ask = ask
         self.new = new
         self.failed = failed
+        self.todo = todo
     }
 }
 
@@ -63,7 +66,7 @@ public struct SignalTracker: Sendable {
     }
 
     /// Count failed sessions separately from status groups, matching their exclusive needs-attention placement.
-    public func summary(of all: [AgentSession], failed: Set<SessionKey> = []) -> PillSummary {
+    public func summary(of all: [AgentSession], failed: Set<SessionKey> = [], todo: Int = 0) -> PillSummary {
         let sessions = all.filter { !failed.contains($0.key) }
         let waiting = sessions.count { $0.status == .waiting }
         // Intersect unseen with currently done sessions so unknown states cannot display completion alerts.
@@ -75,7 +78,8 @@ public struct SignalTracker: Sendable {
             unknown: sessions.count { $0.status == .unknown },
             ask: waiting > 0,
             new: hasNew,
-            failed: all.count { failed.contains($0.key) }
+            failed: all.count { failed.contains($0.key) },
+            todo: todo
         )
     }
 }

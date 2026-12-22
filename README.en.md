@@ -211,6 +211,68 @@ Choose `Reply View` in the menu.
   </tr>
 </table>
 
+## External Status Board
+
+See what needs you outside agent sessions, such as pull requests ready to merge or replies that arrived, in the same panel. The app does not produce this data; it only reads the output of a command you choose. **It is off by default.**
+
+- A `To check` group appears right below `Awaiting you`. Clicking a row opens its `https` link in the default browser. The panel never merges or approves anything
+- The collapsed pill and summary row end with a `To-do N` box. When many other counts leave too little room, the box shows only the number. The border light, `ASK`, and `NEW` are session signals, so to-dos never turn them on
+- The end of the list shows the data's age, such as `As of 3 min ago`, and an optional note. While the board is on, the panel expands even with no sessions
+
+### Set the Command
+
+Choose `Status Command…` in the menu, enter a command, and press `Save`. Save it empty to turn the board off. The command runs through `/bin/sh -c` with your account's permissions. Your login shell's `PATH` is not available, so use full paths.
+
+```sh
+/usr/local/bin/node /path/to/my-status.mjs --json
+```
+
+The app reads once after saving and at launch, then every 5 minutes while collapsed. Expanding reads again if the last successful read is more than 60 seconds old. Two reads never overlap.
+
+### Output Format
+
+The command must print one JSON object to standard output and exit with 0.
+
+```json
+{
+  "version": 1,
+  "generatedAt": "2026-01-02T03:04:05.000Z",
+  "footnote": "Review requests 5",
+  "items": [
+    {
+      "id": "pr:web-app#101",
+      "level": "ready",
+      "title": "Mergeable · Improve search input",
+      "detail": "web-app #101 · 2 approvals",
+      "url": "https://example.com/pr/101",
+      "at": "2026-01-02T02:52:05.000Z",
+      "count": 1
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `version` | Always `1` |
+| `generatedAt` | When the data was produced, as ISO 8601 with a time zone. Anything else falls back to the read time |
+| `footnote` | Optional note at the end of the list |
+| `items` | In display order. Output without it counts as a failed read |
+| `items[].id` · `title` | Required. If either is empty, only that item is dropped. For duplicate `id`s the first one stays |
+| `items[].level` | `ready` is green, `failed` red, `attention` orange. Any other value is gray |
+| `items[].detail` · `at` | Optional second line, and the time (ISO 8601 with a time zone) that elapsed time counts from |
+| `items[].url` | Optional. Rows with anything other than `https` are not clickable |
+| `items[].count` | Optional. Defaults to 1, and values outside 1–9,999 count as the nearest limit. `N` is the sum |
+
+### Limits
+
+- If the command takes longer than 20 seconds, prints more than 1 MB, or exits with a code other than 0, the read fails and every process it started is terminated too. Processes that moved themselves to another process group cannot be terminated
+- Quitting the app sends only SIGTERM to a running command. A command that ignores that signal keeps running after the app is gone
+- After a failure, the last data stays visible but dimmed. If nothing has ever been read, only `Could not read external status` appears. No alert is shown, so run the command in a terminal to see why it failed
+- Text is shown as one plain line. Line breaks and control characters are removed, text is cut at 300 characters, and Markdown and links are not interpreted
+- The panel does not read again by itself while it stays expanded
+- The number of items is not capped, but expanding slows down beyond a few hundred
+
 ## On Any Background
 
 The glass pill adapts its tone to the background.
@@ -265,12 +327,13 @@ The local-only self-signed `Agent Float Local Signing` certificate in your login
 
 ## Menu
 
-By default the app appears only in the menu bar through the <img src="Resources/MenuBarIcon@2x.png" width="16" height="16" alt="Agent Float menu bar icon"> icon, without a Dock icon. Settings include `Reset Position`, `Edge Contrast`, `Reply View`, `Icon Location`, `Language`, `Launch at Login`, and `Quit Agent Float`.
+By default the app appears only in the menu bar through the <img src="Resources/MenuBarIcon@2x.png" width="16" height="16" alt="Agent Float menu bar icon"> icon, without a Dock icon. Settings include `Reset Position`, `Edge Contrast`, `Reply View`, `Icon Location`, `Status Command…`, `Language`, `Launch at Login`, and `Quit Agent Float`.
 
 - `Language`: the menu always uses that English title and lists `한국어`, then `English`. Changes apply immediately and persist. Until you choose, the first macOS preferred language selects Korean if it starts with `ko`; all other languages use English. There is no Follow System option.
 - `Reset Position`: drag the summary row to move the pill. Position persists and is clamped after display changes. Reset restores its default corner. Long lists scroll, and Reduce Motion follows macOS settings.
 - `Icon Location`: Menu Bar (default), Dock, or Both. Dock presence includes Command-Tab; hiding the menu bar icon preserves settings in the Dock context menu.
 - `Reply View`: see [Reply Placement](#reply-placement).
+- `Status Command…`: see [External Status Board](#external-status-board).
 - `Edge Contrast`: see [On Any Background](#on-any-background).
 - `Launch at Login`: remembers the registered app location. System Settings may require approval; Option-select can unregister a blocked item. Register the installed app so `make clean` does not remove it.
 
@@ -334,6 +397,7 @@ Pass overrides with `open --env NAME=value "build/Agent Float.app"`.
 | `AGENT_FLOAT_LANGUAGE=ko\|en` | Overrides saved/system language; useful for isolated media captures |
 | `AGENT_FLOAT_DEBUG=1` | State/navigation/window logs on stderr; combine with `open --stderr <file>` |
 | `AGENT_FLOAT_FAKE_SESSIONS=<count>` | Fictional sessions instead of real providers |
+| `AGENT_FLOAT_STATUS_COMMAND=<command>` | Overrides the status command saved from the menu. Fake mode never runs the saved command and uses only this value |
 | `AGENT_FLOAT_MEDIA_SCENE=mixed\|choice\|multi\|body\|permission\|ask\|running\|new\|unknown` | Fixed fake media scenario |
 | `AGENT_FLOAT_MEDIA_AGENT=claude\|codex` | Agent for the media question |
 | `AGENT_FLOAT_CLAUDE_HOME=<folder>` | Alternative to `~/.claude` |
@@ -357,12 +421,13 @@ Sources/
     Codex/               Shared server, live TUI discovery, questions/replies
     Provider/            Provider protocol and SessionStore
     Model/ Signals/      Sessions, grouping, and ASK/NEW signal rules
+    Board/               Status command execution, output parsing, and read timing
     Navigation/          Ghostty, Orca, Terminal.app, iTerm2, tmux, and fallback
     System/ Window/      Process environment, ancestry, tty, and pill geometry
   AgentFloat/            App (NSPanel, SwiftUI views, menu bar)
 Tests/
   AgentFloatCoreTests/   Core unit tests and screen fixtures
-  AgentFloatTests/       Reply view state (ReplyCenter) tests
+  AgentFloatTests/       Reply view state (ReplyCenter) and status board panel tests
 docs/
   specs/                 Design documents and UI concepts
   plans/                 Implementation plans and rulings

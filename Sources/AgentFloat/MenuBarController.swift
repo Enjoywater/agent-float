@@ -21,6 +21,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let onSelectPlacement: (ReplyPlacement) -> Void
     private let presence: () -> IconPresence
     private let onSelectPresence: (IconPresence) -> Void
+    private let onEditStatusCommand: () -> Void
 
     init(
         onResetPosition: @escaping () -> Void,
@@ -29,7 +30,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         placement: @escaping () -> ReplyPlacement,
         onSelectPlacement: @escaping (ReplyPlacement) -> Void,
         presence: @escaping () -> IconPresence,
-        onSelectPresence: @escaping (IconPresence) -> Void
+        onSelectPresence: @escaping (IconPresence) -> Void,
+        onEditStatusCommand: @escaping () -> Void
     ) {
         self.onResetPosition = onResetPosition
         self.contrast = contrast
@@ -38,6 +40,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         self.onSelectPlacement = onSelectPlacement
         self.presence = presence
         self.onSelectPresence = onSelectPresence
+        self.onEditStatusCommand = onEditStatusCommand
         super.init()
 
         statusItem.button?.image = Self.statusIcon()
@@ -75,6 +78,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         // Choose where to show the reply view (v1.2 design §4.5).
         menu.addItem(makeChoiceMenu(LanguageSettings.shared.strings.replyView, id: Self.placementId, ReplyPlacement.allCases, title: Self.title(of:), action: #selector(selectPlacement(_:))))
         menu.addItem(makeChoiceMenu(LanguageSettings.shared.strings.iconLocation, id: Self.presenceId, IconPresence.allCases, title: Self.title(of:), action: #selector(selectPresence(_:))))
+        menu.addItem(makeItem(LanguageSettings.shared.strings.board.menuItem, action: #selector(editStatusCommand)))
         menu.addItem(Self.languageMenu(current: LanguageSettings.shared.language, target: self))
         let launchAtLogin = makeItem(LanguageSettings.shared.strings.launchAtLogin, action: #selector(toggleLaunchAtLogin))
         launchAtLogin.identifier = Self.launchAtLoginId
@@ -154,6 +158,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: keyEquivalent)
         item.target = self
         return item
+    }
+
+    @objc private func editStatusCommand() {
+        onEditStatusCommand()
     }
 
     @objc private func resetPosition() {

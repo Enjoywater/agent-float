@@ -20,6 +20,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var model: AppModel?
     private var panelController: PanelController?
     private var menuBar: MenuBarController?
+    private let board = BoardRefresher()
+    private var isFake = false
     private var debugSignals: [any DispatchSourceSignal] = []
     private static let presenceKey = "iconPresence"
     private var iconPresence = IconPresence.resolve(saved: UserDefaults.standard.string(forKey: presenceKey))
@@ -33,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let activator = AppActivator()
         let store = SessionStore(providers: Self.makeProviders(environment))
         let isFake = environment["AGENT_FLOAT_FAKE_SESSIONS"].flatMap(Int.init).map { $0 > 0 } ?? false
+        self.isFake = isFake
         let model = AppModel(
             store: store,
             navigators: isFake ? NavigatorRegistry([]) : Self.makeNavigators(runner: runner, activator: activator),
@@ -44,6 +47,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let controller = PanelController(model: model, replies: replies)
         controller.show()
         model.start()
+        board.onChange = { [weak model] content in model?.setBoard(content) }
+        model.onExpansion = { [weak board] expanded in board?.setExpanded(expanded) }
+        applyStatusCommand()
         self.model = model
         panelController = controller
 
@@ -54,7 +60,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             placement: { [weak controller] in controller?.replyPlacement ?? .panel },
             onSelectPlacement: { [weak controller] placement in controller?.setReplyPlacement(placement) },
             presence: { [weak self] in self?.iconPresence ?? .menuBar },
-            onSelectPresence: { [weak self] presence in self?.setIconPresence(presence) }
+            onSelectPresence: { [weak self] presence in self?.setIconPresence(presence) },
+            onEditStatusCommand: { [weak self] in self?.editStatusCommand() }
         )
         LanguageSettings.shared.onChange = { [weak model] in
             NSApp.mainMenu = MainMenu.make()
@@ -71,6 +78,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         panelController?.flushPendingSave()
+        // Nothing would enforce the timeout after the app is gone. Leave the panel alone: its position is already saved.
+        board.onChange = nil
+        board.setCommand(nil)
+    }
+
+    private func editStatusCommand() {
+        let saved = UserDefaults.standard.string(forKey: StatusCommand.key)
+        guard let entered = StatusCommandDialog(current: saved ?? "").run() else { return }
+        StatusCommand.save(entered)
+        applyStatusCommand()
+    }
+
+    private func applyStatusCommand() {
+        board.setCommand(StatusCommand.resolve(
+            override: ProcessInfo.processInfo.environment["AGENT_FLOAT_STATUS_COMMAND"],
+            saved: UserDefaults.standard.string(forKey: StatusCommand.key),
+            isFake: isFake
+        ))
     }
 
     /// The Dock context menu is the only settings entry point while the menu bar icon is hidden.

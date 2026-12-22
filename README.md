@@ -211,6 +211,68 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
   </tr>
 </table>
 
+## 외부 상태 모아 보기
+
+머지할 PR이나 도착한 답장처럼 에이전트 세션 밖에서 내가 확인할 것을 같은 패널에서 본다. 앱은 이 데이터를 만들지 않고, 사용자가 정한 명령의 출력만 읽는다. **기본은 꺼져 있다.**
+
+- 목록에서 `내 응답 대기` 바로 아래에 `확인할 것` 묶음이 붙는다. 줄을 누르면 연결된 `https` 주소가 기본 브라우저에서 열린다. 머지·승인 같은 동작은 하지 않는다
+- 접힌 알약과 요약 줄 끝에 `할 일 N` 상자가 붙는다. 다른 개수가 많아 자리가 모자라면 상자에 숫자만 남는다. 테두리 빛과 `ASK`·`NEW`는 세션 신호라서 할 일이 생겨도 켜지지 않는다
+- 목록 맨 아래에 `3분 전 기준`처럼 데이터의 나이와 덧붙임 글이 나온다. 켜 두면 세션이 하나도 없어도 패널이 펼쳐진다
+
+### 명령 정하기
+
+메뉴 `외부 상태 명령…`에 명령을 적고 `저장`을 누른다. 비우고 저장하면 꺼진다. 명령은 내 계정 권한으로 `/bin/sh -c`에서 실행된다. 로그인 셸의 `PATH`를 쓰지 않으므로 실행 파일을 전체 경로로 적는다.
+
+```sh
+/usr/local/bin/node /path/to/my-status.mjs --json
+```
+
+저장 직후와 앱을 켤 때 한 번 읽고, 접혀 있을 때는 5분마다 읽는다. 펼칠 때 마지막으로 읽기에 성공한 지 60초가 넘었으면 다시 읽는다. 동시에 두 번 실행하지 않는다.
+
+### 출력 형식
+
+명령은 표준 출력에 JSON 객체 하나를 쓰고 0으로 끝나야 한다.
+
+```json
+{
+  "version": 1,
+  "generatedAt": "2026-01-02T03:04:05.000Z",
+  "footnote": "Review requests 5",
+  "items": [
+    {
+      "id": "pr:web-app#101",
+      "level": "ready",
+      "title": "Mergeable · Improve search input",
+      "detail": "web-app #101 · 2 approvals",
+      "url": "https://example.com/pr/101",
+      "at": "2026-01-02T02:52:05.000Z",
+      "count": 1
+    }
+  ]
+}
+```
+
+| 필드 | 뜻 |
+|---|---|
+| `version` | 항상 `1` |
+| `generatedAt` | 데이터를 만든 시각. 시간대가 있는 ISO 8601이어야 하며, 아니면 읽은 시각을 쓴다 |
+| `footnote` | 선택. 목록 맨 아래에 붙는 글 |
+| `items` | 보여 줄 순서대로. 없으면 읽기 실패로 본다 |
+| `items[].id` · `title` | 필수. 하나라도 비면 그 항목만 빠진다. `id`가 겹치면 먼저 나온 것만 남는다 |
+| `items[].level` | `ready` 초록, `failed` 빨강, `attention` 주황. 그 밖의 값은 회색 |
+| `items[].detail` · `at` | 선택. 둘째 줄 글, 경과 시간의 기준 시각(시간대가 있는 ISO 8601) |
+| `items[].url` | 선택. `https`가 아니면 누를 수 없는 줄이 된다 |
+| `items[].count` | 선택. 기본 1이고 1~9,999를 벗어나면 가까운 끝값으로 센다. `N`은 이 값의 합 |
+
+### 제한
+
+- 20초 안에 끝나지 않거나, 출력이 1MB를 넘거나, 0이 아닌 코드로 끝나면 실패로 보고 명령이 띄운 프로세스까지 함께 종료한다. 스스로 다른 프로세스 그룹으로 옮겨 간 프로세스는 종료하지 못한다
+- 앱을 끌 때는 실행 중인 명령에 SIGTERM만 보낸다. 이 신호를 무시하는 명령은 앱이 꺼진 뒤에도 계속 실행된다
+- 실패하면 마지막으로 읽은 값을 흐리게 남긴다. 한 번도 읽지 못했으면 `외부 상태를 읽지 못했어요`만 보인다. 경고 창은 띄우지 않으므로 이유는 터미널에서 명령을 직접 실행해 확인한다
+- 글은 한 줄짜리 일반 글자로만 보인다. 줄바꿈·제어 문자는 지우고, 300자에서 자르며, Markdown과 링크는 해석하지 않는다
+- 패널을 펼쳐 둔 동안에는 저절로 다시 읽지 않는다
+- 항목 수에는 상한이 없지만 수백 개를 넘으면 펼칠 때 느려진다
+
 ## 어떤 배경에서도
 
 알약 유리는 뒤 화면에 맞춰 밝아지거나 어두워진다.
@@ -265,12 +327,13 @@ make install                         # /Applications 에 설치하고 실행 (�
 
 ## 메뉴
 
-기본은 Dock 아이콘 없이 메뉴바의 <img src="Resources/MenuBarIcon@2x.png" width="16" height="16" alt="Agent Float 메뉴바 아이콘"> 아이콘으로 동작한다. 메뉴: `위치 초기화`, `가장자리 대비`, `답장 화면`, `아이콘 위치`, `Language`, `로그인 시 실행`, `Agent Float 종료`.
+기본은 Dock 아이콘 없이 메뉴바의 <img src="Resources/MenuBarIcon@2x.png" width="16" height="16" alt="Agent Float 메뉴바 아이콘"> 아이콘으로 동작한다. 메뉴: `위치 초기화`, `가장자리 대비`, `답장 화면`, `아이콘 위치`, `외부 상태 명령…`, `Language`, `로그인 시 실행`, `Agent Float 종료`.
 
 - `Language`: 메뉴 이름은 항상 영어이고, 항목은 `한국어`, `English` 순이다. 고르면 즉시 바뀌며 선택이 저장된다. 처음에는 macOS의 첫 선호 언어가 `ko`로 시작하면 한국어, 나머지는 영어다. “시스템 따름” 항목은 없다.
 - `위치 초기화`: 요약 줄을 끌어 옮긴 위치는 저장되며 모니터 변경 후 화면 안으로 보정된다. 초기화하면 기본 모서리로 돌아간다. 긴 목록은 스크롤하고 macOS의 동작 줄이기를 따른다.
 - `아이콘 위치`: `메뉴바에서 보기` (기본값) / `Dock에서 보기` / `둘 다 보기`. Dock에 두면 ⌘Tab에도 나온다. 메뉴바 아이콘을 숨겨도 같은 메뉴가 Dock 아이콘의 우클릭 메뉴에 있다
 - `답장 화면`: [답장 화면 배치](#답장-화면-배치) 참고
+- `외부 상태 명령…`: [외부 상태 모아 보기](#외부-상태-모아-보기) 참고
 - `가장자리 대비`: [어떤 배경에서도](#어떤-배경에서도) 참고
 - `로그인 시 실행`: 등록할 때의 앱 위치를 기억한다. 시스템 설정에서 승인해야 할 수 있으며, 막힌 항목은 Option을 누른 채 선택해 등록 해제할 수 있다. `make install`로 설치한 앱에서 등록하면 `make clean`의 영향을 받지 않는다
 
@@ -334,6 +397,7 @@ AGENT_FLOAT_TEST_LIVE_NAVIGATION=1 swift test --filter liveDetectedGhosttySessio
 | `AGENT_FLOAT_LANGUAGE=ko\|en` | 저장값·시스템 언어보다 우선하는 화면 언어. 격리된 촬영용 번들에서 사용 |
 | `AGENT_FLOAT_DEBUG=1` | 판정·이동·창 동작 로그를 stderr로 출력 (`open --stderr <파일>`과 같이 쓰면 편함) |
 | `AGENT_FLOAT_FAKE_SESSIONS=<개수>` | 실제 세션 대신 가짜 세션으로 화면 확인 |
+| `AGENT_FLOAT_STATUS_COMMAND=<명령>` | 메뉴에 저장한 외부 상태 명령보다 우선해 실행. 가짜 세션 모드에서는 저장한 명령을 실행하지 않으므로 이 값만 쓴다 |
 | `AGENT_FLOAT_MEDIA_SCENE=mixed\|choice\|multi\|body\|permission\|ask\|running\|new\|unknown` | 가짜 세션 모드에서 촬영용 고정 시나리오 선택 |
 | `AGENT_FLOAT_MEDIA_AGENT=claude\|codex` | 촬영 시나리오의 질문 담당 에이전트 선택 |
 | `AGENT_FLOAT_CLAUDE_HOME=<폴더>` | `~/.claude` 대신 읽을 폴더 |
@@ -357,12 +421,13 @@ Sources/
     Codex/               공유 서버 상태·실제 TUI 탐지, 질문·답장 기록 읽기
     Provider/            에이전트 provider 규약과 여러 provider를 모으는 SessionStore
     Model/ Signals/      세션 모델, 묶음과 ASK·NEW 신호 규칙
+    Board/               외부 상태 명령 실행, 출력 해석, 읽는 시점
     Navigation/          Ghostty·Orca·Terminal.app·iTerm2·tmux 이동과 폴백
     System/ Window/      프로세스 환경·부모·tty 조회, 알약 위치 저장·계산
   AgentFloat/            앱 (NSPanel, SwiftUI 화면, 메뉴바)
 Tests/
   AgentFloatCoreTests/   Core 단위 테스트와 화면 fixture
-  AgentFloatTests/       답장 화면 상태(ReplyCenter) 테스트
+  AgentFloatTests/       답장 화면 상태(ReplyCenter)·외부 상태 패널 테스트
 docs/
   specs/                 설계 문서와 화면 시안
   plans/                 구현 계획과 결정 기록(rulings)

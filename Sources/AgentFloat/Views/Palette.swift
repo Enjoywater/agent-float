@@ -54,6 +54,15 @@ enum Palette {
         }
     }
 
+    static func marker(for level: BoardItem.Level) -> Color {
+        switch level {
+        case .ready: done
+        case .failed: failed
+        case .attention: waiting
+        case .other: gray
+        }
+    }
+
     private static func fixed(_ color: NSColor, in name: NSAppearance.Name) -> NSColor {
         var resolved = color
         NSAppearance(named: name)?.performAsCurrentDrawingAppearance {

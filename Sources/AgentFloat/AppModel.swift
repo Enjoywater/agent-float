@@ -11,10 +11,18 @@ final class AppModel {
     /// Sessions with send failures appear only in the needs-attention group (v1.2 design §4.7).
     private(set) var failedKeys: Set<SessionKey> = []
     private(set) var failedSessions: [AgentSession] = []
-    var isExpanded = false
+    /// Nil while the status command is off or its first read is still running.
+    private(set) var board: BoardContent?
+    /// With neither sessions nor a board, expansion would add only the summary row.
+    var hasListContent: Bool { !sessions.isEmpty || board != nil }
+    var isExpanded = false {
+        didSet { onExpansion?(isExpanded) }
+    }
 
     /// Notify PanelController when content changes because window sizing lives outside SwiftUI.
     @ObservationIgnored var onChange: (() -> Void)?
+    /// The board reads its command again on expansion if its data is old.
+    @ObservationIgnored var onExpansion: ((Bool) -> Void)?
 
     @ObservationIgnored private let store: SessionStore
     @ObservationIgnored private let navigators: NavigatorRegistry
@@ -183,6 +191,13 @@ final class AppModel {
         onChange?()
     }
 
+    func setBoard(_ fresh: BoardContent?) {
+        guard fresh != board else { return }
+        board = fresh
+        publishSignals()
+        onChange?()
+    }
+
     private func regroup() {
         let freshGroups = SessionGrouping.groups(sessions, excluding: failedKeys)
         if freshGroups != groups { groups = freshGroups }
@@ -191,7 +206,7 @@ final class AppModel {
     }
 
     private func publishSignals() {
-        let freshSummary = tracker.summary(of: sessions, failed: failedKeys)
+        let freshSummary = tracker.summary(of: sessions, failed: failedKeys, todo: board?.total ?? 0)
         if freshSummary != summary { summary = freshSummary }
         if tracker.unseen != unseen { unseen = tracker.unseen }
         updateFocusWatch()

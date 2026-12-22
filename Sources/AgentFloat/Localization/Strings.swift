@@ -24,6 +24,7 @@ struct Strings: Sendable {
     let questionNumber: @Sendable (Int) -> String
     let questionProgress: @Sendable (Int, Int) -> String
     let reply: ReplyStrings
+    let board: BoardStrings
     let resetPosition: String
     let edgeContrast: String
     let replyView: String
@@ -81,6 +82,7 @@ struct Strings: Sendable {
         optionNumber: { "\($0)번" }, questionNumber: { "질문 \($0)" },
         questionProgress: { "질문 \($0) / \($1)" },
         reply: .ko,
+        board: .ko,
         resetPosition: "위치 초기화",
         edgeContrast: "가장자리 대비",
         replyView: "답장 화면",
@@ -129,6 +131,7 @@ struct Strings: Sendable {
         optionNumber: { "Option \($0)" }, questionNumber: { "Question \($0)" },
         questionProgress: { "Question \($0) of \($1)" },
         reply: .en,
+        board: .en,
         resetPosition: "Reset Position",
         edgeContrast: "Edge Contrast",
         replyView: "Reply View",

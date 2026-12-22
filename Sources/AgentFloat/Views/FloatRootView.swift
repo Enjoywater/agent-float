@@ -16,6 +16,8 @@ enum Layout {
     static let maxHeightRatio: CGFloat = 0.7
 
     static var listWidth: CGFloat { panelWidth - panelPadding * 2 }
+    /// Room for the summary row inside the expanded panel.
+    static var summaryWidth: CGFloat { listWidth - headerPadding * 2 }
     /// Expanded height excluding the list: vertical padding plus summary row.
     static var panelChromeHeight: CGFloat { panelPadding * 2 + pillHeight }
 }
@@ -69,7 +71,7 @@ struct FloatRootView: View {
         let style = presentation.glassContrast.style(glass: glassTone)
         return VStack(spacing: 0) {
             // Only the summary is a drag handle; making the list draggable would consume row clicks (spec §4.8).
-            SummaryRow(summary: model.summary)
+            SummaryRow(summary: model.summary, fit: presentation.summaryFit)
                 // Pill width comes from this row's ideal width; prevent wrapping during narrow transition frames.
                 .fixedSize()
                 .padding(.horizontal, expanded ? Layout.headerPadding : Layout.pillPadding)
@@ -123,13 +125,15 @@ struct FloatRootView: View {
                 groups: model.groups,
                 failed: model.failedSessions,
                 unseen: model.unseen,
+                board: model.board,
                 listHeight: presentation.listHeight,
                 canNavigate: canTap,
                 onActivate: activate,
                 note: note,
                 inline: presentation.replyPlacement == .inline && replies.openKey != nil
                     ? InlineReply(center: replies, actions: presentation.replyActions) : nil,
-                selectedKey: presentation.replyPlacement == .card ? replies.openKey : nil
+                selectedKey: presentation.replyPlacement == .card ? replies.openKey : nil,
+                onOpenLink: openLink
             )
             .onPreferenceChange(RowFrameKey.self) { frames in presentation.rowFrames = frames }
             .transition(reduced ? .opacity : .asymmetric(
@@ -159,6 +163,12 @@ struct FloatRootView: View {
 
     private static func opensReply(_ session: AgentSession) -> Bool {
         session.status == .waiting && session.prompt != nil
+    }
+
+    private func openLink(_ url: URL) {
+        // As with session rows, a drag that ends over a row is not a click.
+        guard !presentation.isDragging else { return }
+        NSWorkspace.shared.open(url)
     }
 
     private func activate(_ session: AgentSession) {

@@ -40,6 +40,7 @@ final class PanelPresentation {
     var isListVisible = false
     var anchorsTrailing = true
     var pillWidth: CGFloat = Layout.pillHeight
+    var summaryFit = SummaryFit()
     var panelHeight: CGFloat = Layout.panelChromeHeight
     var listHeight: CGFloat = 0
     var glassContrast = GlassContrast.outline
@@ -347,8 +348,8 @@ final class PanelController: NSObject {
     // MARK: Expansion and collapse
 
     private func expand() {
-        // With no sessions, expansion adds only the summary row; keep the dimmed pill.
-        guard !presentation.isDragging, !model.sessions.isEmpty else { return }
+        // With nothing to list, expansion adds only the summary row; keep the dimmed pill.
+        guard !presentation.isDragging, model.hasListContent else { return }
         let pill = anchor.pillFrame(size: pillSize())
         let layout = expandedLayout(pill: pill)
         presentation.pillWidth = pill.width
@@ -469,12 +470,15 @@ final class PanelController: NSObject {
     // MARK: Content changes
 
     private func modelDidChange() {
+        presentation.summaryFit = SummaryFit.choose(for: model.summary) { fit in
+            Self.measurePill(pillMeasurer, summary: model.summary, fit: fit).width - Layout.pillPadding * 2
+        }
         switch phase {
         case .collapsed:
             resizePill()
         case .expanded:
             replies.sync(with: model.sessions)
-            if model.sessions.isEmpty {
+            if !model.hasListContent {
                 collapse()
             } else if replies.openKey != nil {
                 adjustReplyLayout()
@@ -559,7 +563,7 @@ final class PanelController: NSObject {
     /// Measure the list before expansion so window and glass reach their target height together (spec §4.8).
     private func expandedLayout(pill: CGRect) -> ExpandedLayout {
         let visible = Self.visibleFrame(for: pill)
-        let contentHeight = Self.measureList(listMeasurer, groups: model.groups, failed: model.failedSessions, unseen: model.unseen)
+        let contentHeight = Self.measureList(listMeasurer, groups: model.groups, failed: model.failedSessions, unseen: model.unseen, board: model.board)
         // Cap height at the visible screen and scroll the remaining rows (Review Focus 2).
         let maxPanelHeight = floor(visible.height * Layout.maxHeightRatio)
         let panelHeight = min(Layout.panelChromeHeight + contentHeight, maxPanelHeight)
@@ -671,7 +675,7 @@ final class PanelController: NSObject {
     private func measureListContent() -> CGFloat {
         let inline = inlineReply
         return Self.measureList(
-            listMeasurer, groups: model.groups, failed: model.failedSessions, unseen: model.unseen,
+            listMeasurer, groups: model.groups, failed: model.failedSessions, unseen: model.unseen, board: model.board,
             inline: inline, width: (inline == nil ? Layout.panelWidth : ReplyLayout.width) - Layout.panelPadding * 2
         )
     }
@@ -1023,19 +1027,19 @@ final class PanelController: NSObject {
     // MARK: Measurement
 
     private func pillSize() -> CGSize {
-        Self.measurePill(pillMeasurer, summary: model.summary)
+        Self.measurePill(pillMeasurer, summary: model.summary, fit: presentation.summaryFit)
     }
 
-    private static func measurePill(_ measurer: NSHostingView<PillMeasure>, summary: PillSummary) -> CGSize {
-        measurer.rootView = PillMeasure(summary: summary)
+    private static func measurePill(_ measurer: NSHostingView<PillMeasure>, summary: PillSummary, fit: SummaryFit = SummaryFit()) -> CGSize {
+        measurer.rootView = PillMeasure(summary: summary, fit: fit)
         return CGSize(width: ceil(measurer.fittingSize.width), height: Layout.pillHeight)
     }
 
     private static func measureList(
         _ measurer: NSHostingView<ListMeasure>, groups: [SessionGroup], failed: [AgentSession], unseen: Set<SessionKey>,
-        inline: InlineReply? = nil, width: CGFloat = Layout.listWidth
+        board: BoardContent?, inline: InlineReply? = nil, width: CGFloat = Layout.listWidth
     ) -> CGFloat {
-        measurer.rootView = ListMeasure(groups: groups, failed: failed, unseen: unseen, inline: inline, width: width)
+        measurer.rootView = ListMeasure(groups: groups, failed: failed, unseen: unseen, board: board, inline: inline, width: width)
         return ceil(measurer.fittingSize.height)
     }
 
@@ -1079,9 +1083,10 @@ private final class HoverTracker: NSResponder {
 /// Measure the same collapsed pill shape offscreen.
 struct PillMeasure: View {
     let summary: PillSummary
+    var fit = SummaryFit()
 
     var body: some View {
-        SummaryRow(summary: summary).pillChrome()
+        SummaryRow(summary: summary, fit: fit).pillChrome()
     }
 }
 
@@ -1089,11 +1094,12 @@ struct ListMeasure: View {
     let groups: [SessionGroup]
     var failed: [AgentSession] = []
     let unseen: Set<SessionKey>
+    var board: BoardContent? = nil
     var inline: InlineReply? = nil
     var width: CGFloat = Layout.listWidth
 
     var body: some View {
-        SessionListContent(groups: groups, failed: failed, unseen: unseen, now: .now, canNavigate: { _ in false }, onActivate: { _ in }, inline: inline)
+        SessionListContent(groups: groups, failed: failed, unseen: unseen, board: board, now: .now, canNavigate: { _ in false }, onActivate: { _ in }, inline: inline)
             .frame(width: width)
             .fixedSize(horizontal: false, vertical: true)
     }
