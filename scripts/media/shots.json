@@ -193,7 +193,7 @@
       "seconds": 13,
       "size": [
         480,
-        982
+        900
       ],
       "steps": [
         "혼합 목록에서 Claude 질문 열기",
@@ -703,7 +703,7 @@
       "seconds": 13,
       "size": [
         480,
-        982
+        900
       ],
       "steps": [
         "Show the fictional scene, exercise its controls, and verify the result."

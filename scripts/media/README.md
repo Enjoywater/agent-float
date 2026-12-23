@@ -41,9 +41,9 @@ Every clip is a continuous recording of the running app, converted to a looping 
 - `recorder.swift` captures only the windows of the media app and the backdrop, identified by process. Other windows and notifications cannot appear, even when they overlap the area. One process serves both lanes because the system ends the streams of a second one.
 - `backdrop.swift` draws solid colors, gradients, a fictional document, or fictional code. It covers only the recorded area and does not take focus.
 - `render.py` starts the media bundle for each scene with fixed environment variables, sends `SIGUSR1/2` to expand and collapse it, and lets the app replay the reply one step at a time (`AGENT_FLOAT_OPEN_REPLY_PACE`). `AGENT_FLOAT_DEBUG_POINTER=1` keeps the real mouse from affecting the panel. These signals and variables work only with `AGENT_FLOAT_DEBUG=1`; the signals can terminate a normal app.
-- A scene fails when the simulated result is missing from the app's log, and is retried once. The NEW scenes are cut around the moment the log reports the completion.
+- A scene fails when the simulated result is missing from the app's log or an edge of the clip shows an area the backdrop does not cover, and is retried once. The NEW scenes are cut around the moment the log reports the completion.
 
-Raw videos, logs, and unpublished clips stay under `build/media-refresh/render/`. `--publish-only` copies the clips and writes `capture-manifest.json` for each language. Review every clip before committing.
+Raw videos, logs, and unpublished clips stay under `build/media-refresh/render/`. `--publish-only` copies the clips and writes `capture-manifest.json` for each language. After recording only some scenes, the manifest still names the commit each clip was recorded from. Review every clip before committing.
 
 ### Manual Launch and Continuous Recording
 

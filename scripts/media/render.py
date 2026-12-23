@@ -44,11 +44,12 @@ class Lane:
     def __init__(self, display, left, width, right):
         self.display, self.left, self.width, self.right = display, left, width, right
         self.top = display["y"] + 100
+        self.backdrop_top = display["y"] + 40
         self.backdrop = None
 
     def show(self, mode):
         self.hide()
-        args = [m.WORK / "background", mode, self.left, self.display["y"] + 40, self.width, self.display["height"] - 40]
+        args = [m.WORK / "background", mode, self.left, self.backdrop_top, self.width, self.display["height"] - 40]
         self.backdrop = subprocess.Popen([str(a) for a in args], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         time.sleep(0.5)
 
@@ -170,22 +171,29 @@ def record(shot, lane, recorder):
     folder = WORK / shot["language"] / Path(shot["file"]).stem
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
+    # Clips of one set may come from different builds when only some are recorded again.
+    shutil.copyfile(m.WORK / "prepared.json", folder / "prepared.json")
     lane.show(backdrop_mode(shot))
     env, collapse_at, length = plan(shot, folder)
     width, height = shot["size"]
-    pill_only = is_pill_only(shot)
+    pill_only, on_background = is_pill_only(shot), Path(shot["file"]).stem.startswith("bg-")
+    # State clips show the most room above the pill; hang it lower so the backdrop fills that room.
+    top = lane.top + (20 if pill_only and not on_background else 0)
     if pill_only:
         # Record around the pill's right edge and crop once its final width is known.
-        region = [lane.right - 340, lane.top - 72, 450, 172]
+        region = [lane.right - 340, top - 72, 450, 172]
     else:
         panel = 608 if shot["placement"] == "card" else 280 if shot["scene"] == "mixed" else 320
-        region = [lane.right + (width - panel) // 2 - width, lane.top - 40, width, height]
+        region = [lane.right + (width - panel) // 2 - width, top - 40, width, height]
     assert lane.left <= region[0] and region[0] + region[2] <= lane.left + lane.width, f"outside the backdrop: {region}"
+    # Pill clips are cropped further, so their upper limit is checked with the final crop.
+    assert pill_only or region[1] >= lane.backdrop_top, f"above the backdrop: {region}"
+    assert region[1] + region[3] <= lane.display["y"] + lane.display["height"], f"below the display: {region}"
 
     log = folder / "app.log"
     clean = {k: v for k, v in os.environ.items() if not k.startswith("AGENT_FLOAT_")}
     with launch_lock, log.open("w") as stream:
-        subprocess.run([str(m.WORK / "geometry"), "anchor", str(lane.right), str(lane.top)], check=True)
+        subprocess.run([str(m.WORK / "geometry"), "anchor", str(lane.right), str(top)], check=True)
         app = subprocess.Popen([str(m.EXECUTABLE)], env=clean | env, stdout=stream, stderr=stream)
         try:
             wait_for(log, "refresh sessions=", 25, app)
@@ -195,7 +203,7 @@ def record(shot, lane, recorder):
     # Names are single use, so a retry never reads replies of the attempt before it.
     name, recording = f"{folder.name}-{time.monotonic_ns()}", False
     try:
-        if Path(shot["file"]).stem.startswith("bg-"):
+        if on_background:
             wait_for(log, "new=true", 25, app)
         if shot.get("board"):
             time.sleep(1.0)
@@ -220,11 +228,12 @@ def record(shot, lane, recorder):
         crop = None
         if pill_only:
             pill = json.loads(m.output([m.WORK / "geometry", "windows", app.pid]))[0]
-            zoom = 2 if Path(shot["file"]).stem.startswith("bg-") else 1.6
+            zoom = 2 if on_background else 1.6
             w, h = width / zoom, height / zoom
             x = pill["X"] + pill["Width"] / 2 - w / 2 - region[0]
             y = pill["Y"] + pill["Height"] / 2 - h / 2 - region[1]
             assert 0 <= x <= region[2] - w and 0 <= y <= region[3] - h, f"pill outside the recording: {pill}"
+            assert region[1] + y >= lane.backdrop_top, f"above the backdrop: {pill}"
             crop = [round(v * 2) for v in (w, h, x, y)]
     finally:
         if recording:
@@ -241,6 +250,11 @@ def convert(shot, folder, begin, length, crop):
     chain = ",".join(steps) + ",split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle"
     gif = folder / Path(shot["file"]).name
     m.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", folder / "raw.mov", "-filter_complex", chain, "-loop", "0", gif])
+    # Nothing is recorded where the backdrop ends, which leaves pure black; the darkest backdrop is brighter.
+    levels = m.output(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", gif, "-vf", "split=4[t][b][l][r];[t]crop=iw:2:0:0,scale=1:1[t];[b]crop=iw:2:0:ih-2,scale=1:1[b];[l]crop=2:ih:0:0,scale=1:1[l];[r]crop=2:ih:iw-2:0,scale=1:1[r];[t][b][l][r]hstack=4,signalstats,metadata=print:key=lavfi.signalstats.YMIN:file=-", "-f", "null", "-"])
+    darkest = min(float(line.split("=")[1]) for line in levels.splitlines() if "YMIN" in line)
+    if darkest < 24:
+        raise RuntimeError(f"an edge is not covered by the backdrop: luma {darkest}")
     with print_lock:
         print(f"{shot['file']}  {length:.1f}s  {gif.stat().st_size // 1024}KB", flush=True)
 
@@ -263,7 +277,6 @@ def run_lane(lane, shots, recorder, failures):
 
 def publish():
     """Copy every recorded GIF into docs/media and describe each language's set in its manifest."""
-    prepared = json.loads((m.WORK / "prepared.json").read_text())
     for language, target in (("ko", m.ROOT / "docs/media"), ("en", m.ROOT / "docs/media/en")):
         captures = []
         for shot in [s for s in m.SHOTS if s["language"] == language]:
@@ -271,6 +284,7 @@ def publish():
             gif = WORK / language / Path(name).stem / name
             if not gif.is_file():
                 raise RuntimeError(f"not recorded yet: {shot['file']}")
+            prepared = json.loads((gif.parent / "prepared.json").read_text())
             shutil.copyfile(gif, target / name)
             probe = json.loads(m.output(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v", "-show_entries", "stream=width,height,nb_read_frames:format=duration", "-of", "json", gif]))
             stream = probe["streams"][0]
@@ -279,11 +293,11 @@ def publish():
                 "width": stream["width"], "height": stream["height"], "fps": 15, "frames": int(stream["nb_read_frames"]),
                 "duration_seconds": round(float(probe["format"]["duration"]), 2), "bytes": gif.stat().st_size,
                 "sha256": hashlib.sha256(gif.read_bytes()).hexdigest(),
+                "source_commit": prepared["source_commit"], "source_working_tree_modified": bool(prepared["working_tree_changes"]),
             })
         (target / "capture-manifest.json").write_text(json.dumps({
             "recorded_on": datetime.date.today().isoformat(), "language": language, "method": "continuous recording of the native app's windows",
             "content": "Native Agent Float UI with fictional sessions, simulated delivery results, and a synthetic backdrop",
-            "source_commit": prepared["source_commit"], "source_working_tree_modified": bool(prepared["working_tree_changes"]),
             "macos": m.output(["sw_vers", "-productVersion"]), "display": "MacBook built-in display", "backing_scale": 2, "captures": captures,
         }, ensure_ascii=False, indent=2) + "\n")
         print(f"published {len(captures)} clips to {target.relative_to(m.ROOT)}")
