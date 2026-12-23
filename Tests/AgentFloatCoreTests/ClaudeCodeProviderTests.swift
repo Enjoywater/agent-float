@@ -109,6 +109,7 @@ private final class FakeInspector: ProcessInspecting, Sendable {
         sessionId: String,
         cwd: String? = ClaudeCodeProviderTests.workDirectory,
         kind: String = "interactive",
+        entrypoint: String? = nil,
         status: String = "idle",
         waitingFor: String? = nil,
         name: String? = nil,
@@ -119,6 +120,7 @@ private final class FakeInspector: ProcessInspecting, Sendable {
     ) throws -> URL {
         var object: [String: Any] = ["pid": pid, "sessionId": sessionId, "kind": kind, "status": status]
         object["cwd"] = cwd
+        object["entrypoint"] = entrypoint
         object["waitingFor"] = waitingFor
         object["name"] = name
         object["nameSource"] = nameSource
@@ -201,6 +203,28 @@ private final class FakeInspector: ProcessInspecting, Sendable {
 
     private func session(_ sessions: [AgentSession], _ sessionId: String) throws -> AgentSession {
         try #require(sessions.first { $0.key.sessionId == sessionId })
+    }
+
+    // MARK: Sessions run by Orca itself
+
+    /// Orca runs bots and automations without a terminal; they come and go every few minutes and cannot be opened.
+    @Test func sessionsOrcaRunsWithoutATerminalAreNotListed() throws {
+        try writeSession(pid: 4030, sessionId: Self.sessionId(1), entrypoint: "orca", name: "답장 확인 run 12", nameSource: "user")
+        try writeSession(pid: 4031, sessionId: Self.sessionId(2), entrypoint: "cli")
+        let inspector = FakeInspector(alive: [4030, 4031], ttys: [4031: "/dev/ttys004"])
+
+        #expect(try provider(inspector).snapshot(now: Self.now).map(\.key.sessionId) == [Self.sessionId(2)])
+    }
+
+    /// Only Orca's own runs are hidden: a missing terminal alone also describes IDE sessions and failed lookups.
+    @Test func otherSessionsWithoutATerminalStayListed() throws {
+        try writeSession(pid: 4032, sessionId: Self.sessionId(1), entrypoint: "claude-vscode")
+        try writeSession(pid: 4033, sessionId: Self.sessionId(2))
+        try writeSession(pid: 4034, sessionId: Self.sessionId(3), kind: "bg", entrypoint: "orca", jobId: "fe50860d")
+        try writeSession(pid: 4035, sessionId: Self.sessionId(4), entrypoint: "orca")
+        let inspector = FakeInspector(alive: [4032, 4033, 4034, 4035], ttys: [4035: "/dev/ttys005"])
+
+        #expect(try provider(inspector).snapshot(now: Self.now).count == 4)
     }
 
     // MARK: Terminal and title discovery

@@ -64,7 +64,7 @@ The second line of each session and the reply header show a `Claude` / `Codex` n
 | Capability | Claude Code | Codex |
 |---|---|---|
 | Discovery | Session files in `~/.claude/sessions` plus process liveness | Local shared app-server state matched to live TUI processes and actual terminals |
-| Automated sessions | Live session files can appear without an attached terminal | Excludes automation or transient server sessions without a real TUI and terminal |
+| Automated sessions | Excludes sessions Orca runs without a terminal; other live session files can appear without an attached terminal | Excludes automation or transient server sessions without a real TUI and terminal |
 | Navigation | Uses the discovered terminal location; see the table below | Requires a unique terminal match by title and working directory |
 | Replies | Single/multiple selection, custom input, multiple questions, text questions | Single selection, custom notes, multiple questions, text questions |
 | Approvals | Read-only; approve in the terminal | Read-only; approve in the terminal |
@@ -77,9 +77,11 @@ Validated with Codex 0.165.0. `--no-daemon`, separate or remote servers, and IDE
 
 Claude Code can discover sessions launched by bots or schedulers. A live process with a session file may appear even if you never opened a terminal for it. Records belonging to exited processes are excluded.
 
+As an exception, **sessions that Orca runs itself without a terminal are left out.** These are Orca automations and bots: they come and go every few minutes and have no terminal to open. Chats with those bots in Orca's chat view run the same way and are left out too. Sessions opened in an Orca terminal tab still appear.
+
 Claude titles prefer the name given with `/rename`, then the AI conversation title, then the session-file name, then the localized `Untitled session` label. Automated jobs without an AI title may retain temporary names such as `1700000000000-…-draft`. Numeric names alone do not prove automation.
 
-There is currently **no automatic manual/automated/unknown classification or filter**. Terminal attachment, ancestry, options, and working directory can help distinguish them, but a missing terminal is not conclusive: manually launched background sessions also exist.
+For all other sessions there is **no automatic manual/automated/unknown classification or filter**. Terminal attachment, ancestry, options, and working directory can help distinguish them, but a missing terminal is not conclusive: manually launched background sessions also exist.
 
 ## Status at a Glance
 
@@ -355,7 +357,7 @@ Herdr support targets the desktop app using `herdr-core` and `herdr-app`, rather
 - Claude session files are measured behavior, not a public schema. Unknown values remain gray.
 - Codex matches local shared app-server state to a live TUI's unique terminal title (0.165.0 validated). Separate, remote, or `--no-daemon` servers are excluded; ambiguous/renamed titles may disappear.
 - Reply screen recognition depends on measured Claude Code 2.1.309 and 2.1.356 and Codex 0.165.0 layouts. Changed screens stop delivery before input or leave a failure if input started.
-- No automated/manual Claude session filter exists. See [Why Sessions You Did Not Launch May Appear](#why-sessions-you-did-not-launch-may-appear) for numeric or temporary job names.
+- Apart from leaving out sessions Orca runs without a terminal, no automated/manual Claude session filter exists. See [Why Sessions You Did Not Launch May Appear](#why-sessions-you-did-not-launch-may-appear) for numeric or temporary job names.
 - Ghostty text probing can briefly insert/erase one character in an existing draft. Hidden, other-Space, or split tabs remain read-only.
 - Approval is always handled in the terminal; the panel shows details only.
 - Orca suggestions may look like actual draft text and block delivery. Reply in the terminal when the suggestion cannot be distinguished from a draft.

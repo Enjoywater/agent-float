@@ -46,7 +46,8 @@ public final class ClaudeCodeProvider: AgentProvider, AnswerRecordReading, Senda
 
             let live = files.compactMap { url -> ClaudeSessionFile? in
                 guard let file = sessionFile(at: url, state: &state),
-                      inspector.isAlive(pid: file.pid, procStart: file.procStart)
+                      inspector.isAlive(pid: file.pid, procStart: file.procStart),
+                      !isRunByOrca(file)
                 else { return nil }
                 return file
             }
@@ -79,6 +80,13 @@ public final class ClaudeCodeProvider: AgentProvider, AnswerRecordReading, Senda
             return parsed
         }
         return state.lastGoodFiles[url.path]
+    }
+
+    /// Orca runs bots and automations itself, without a terminal: nobody answers them there, and scheduled ones would
+    /// flash through the list and raise NEW every few minutes. Chats with its bots look the same, so they are hidden too.
+    /// Require the entrypoint because a missing terminal alone also describes IDE sessions and failed lookups.
+    private func isRunByOrca(_ file: ClaudeSessionFile) -> Bool {
+        file.entrypoint == "orca" && file.kind != "bg" && inspector.tty(pid: file.pid) == nil
     }
 
     /// Deduplicate live files by sessionId, keeping the newest status update.

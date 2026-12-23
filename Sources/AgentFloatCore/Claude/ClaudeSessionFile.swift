@@ -6,6 +6,8 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
     public let sessionId: String
     public let cwd: String?
     public let kind: String?
+    /// What started the session: cli, an IDE, or a program such as orca.
+    public let entrypoint: String?
     public let status: String?
     public let waitingFor: String?
     public let name: String?
@@ -20,7 +22,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case pid, sessionId, cwd, kind, status, waitingFor, name, nameSource, statusUpdatedAt, procStart, jobId
+        case pid, sessionId, cwd, kind, entrypoint, status, waitingFor, name, nameSource, statusUpdatedAt, procStart, jobId
     }
 
     public init(from decoder: Decoder) throws {
@@ -30,6 +32,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
         // A malformed optional field must not hide an otherwise live agent.
         cwd = try? container.decodeIfPresent(String.self, forKey: .cwd)
         kind = try? container.decodeIfPresent(String.self, forKey: .kind)
+        entrypoint = try? container.decodeIfPresent(String.self, forKey: .entrypoint)
         status = try? container.decodeIfPresent(String.self, forKey: .status)
         waitingFor = try? container.decodeIfPresent(String.self, forKey: .waitingFor)
         name = try? container.decodeIfPresent(String.self, forKey: .name)
@@ -45,6 +48,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
         sessionId: String,
         cwd: String? = nil,
         kind: String? = nil,
+        entrypoint: String? = nil,
         status: String? = nil,
         waitingFor: String? = nil,
         name: String? = nil,
@@ -57,6 +61,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
         self.sessionId = sessionId
         self.cwd = cwd
         self.kind = kind
+        self.entrypoint = entrypoint
         self.status = status
         self.waitingFor = waitingFor
         self.name = name
