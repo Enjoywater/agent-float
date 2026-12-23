@@ -184,6 +184,18 @@ final class PanelController: NSObject {
             self, selector: #selector(panelDidResignKey(_:)), name: NSWindow.didResignKeyNotification, object: card.panel
         )
         connectReplies()
+        if DebugLog.isEnabled, ProcessInfo.processInfo.environment["AGENT_FLOAT_DEBUG_POINTER"] == "1" { simulatePointer() }
+    }
+
+    /// Recordings run on a display someone may be using: keep the real mouse out and act as if it rests on the open panel.
+    private func simulatePointer() {
+        panel.ignoresMouseEvents = true
+        card.panel.ignoresMouseEvents = true
+        pointer.isPrimaryDown = { false }
+        pointer.location = { [weak self] in
+            guard let self, self.phase == .expanded else { return CGPoint(x: -100_000, y: -100_000) }
+            return CGPoint(x: self.panel.frame.midX, y: self.panel.frame.midY)
+        }
     }
 
     func show() {
@@ -223,6 +235,7 @@ final class PanelController: NSObject {
     /// AGENT_FLOAT_OPEN_REPLY=<n> opens the nth answerable waiting session after expansion for unattended capture.
     /// Synthetic keys can leak to the user's foreground app; simulate selection, input, send, and close via environment variables:
     /// _SELECT=<zero-based indices, comma-separated>, _TEXT=<text>, _ADVANCE=1, _SEND=1, _CLOSE_AFTER=<seconds>.
+    /// _PACE=<seconds> performs the same steps one at a time, so a recording shows each of them.
     private func debugOpenReply() {
         let environment = ProcessInfo.processInfo.environment
         guard let raw = environment["AGENT_FLOAT_OPEN_REPLY"], let index = Int(raw) else { return }
@@ -231,7 +244,21 @@ final class PanelController: NSObject {
         if let target = environment["AGENT_FLOAT_OPEN_REPLY_SESSION"] { candidates = candidates.filter { $0.key.sessionId == target } }
         guard candidates.indices.contains(index) else { return }
         DebugLog.write("debug focus before=\(Self.focusedApplicationPid()) front=\(NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0)")
+        // Screenshot-only runs must not take keyboard input from the user's app, not even for a moment.
+        if environment["AGENT_FLOAT_OPEN_REPLY_NO_KEY"] == "1" { debugHoldsReply = true }
         openReply(candidates[index])
+        if let seconds = environment["AGENT_FLOAT_OPEN_REPLY_CLOSE_AFTER"].flatMap(Double.init) {
+            _ = after(seconds) { controller in
+                controller.closeReply(restoreFocus: true)
+                _ = controller.after(0.5) { controller in
+                    DebugLog.write("debug focus closed=\(Self.focusedApplicationPid()) key=\(controller.panel.isKeyWindow)")
+                }
+            }
+        }
+        if let pace = environment["AGENT_FLOAT_OPEN_REPLY_PACE"].flatMap(Double.init) {
+            Task { await self.replayReply(environment, pace: pace) }
+            return
+        }
         for choice in (environment["AGENT_FLOAT_OPEN_REPLY_SELECT"] ?? "").split(separator: ",").compactMap({ Int($0) }) {
             replies.choose(choice)
         }
@@ -249,24 +276,49 @@ final class PanelController: NSObject {
             replies.choose(step)
             replies.edit { $0.advance() }
         }
-        // Screenshot-only runs must not take keyboard input from the user's app.
-        if environment["AGENT_FLOAT_OPEN_REPLY_NO_KEY"] == "1" {
-            debugHoldsReply = true
-            releaseKeyInput(restoreFocus: false)
-        }
         if environment["AGENT_FLOAT_OPEN_REPLY_SEND"] == "1" {
             // Wait for availability assessment before sending.
             let delay = Double(environment["AGENT_FLOAT_OPEN_REPLY_SEND_DELAY"] ?? "") ?? 0.3
             _ = after(delay) { $0.replyPrimary() }
         }
         DebugLog.write("debug focus open=\(Self.focusedApplicationPid()) key=\(panel.isKeyWindow)")
-        if let seconds = environment["AGENT_FLOAT_OPEN_REPLY_CLOSE_AFTER"].flatMap(Double.init) {
-            _ = after(seconds) { controller in
-                controller.closeReply(restoreFocus: true)
-                _ = controller.after(0.5) { controller in
-                    DebugLog.write("debug focus closed=\(Self.focusedApplicationPid()) key=\(controller.panel.isKeyWindow)")
+    }
+
+    /// Answer the open question step by step. _STEPS answers each question in turn; _EDIT=<question>:<option> then changes one.
+    private func replayReply(_ environment: [String: String], pace: Double) async {
+        func pause() async { try? await Task.sleep(for: .seconds(pace)) }
+        for choice in (environment["AGENT_FLOAT_OPEN_REPLY_SELECT"] ?? "").split(separator: ",").compactMap({ Int($0) }) {
+            await pause()
+            replies.choose(choice)
+        }
+        if let text = environment["AGENT_FLOAT_OPEN_REPLY_TEXT"] {
+            await pause()
+            for end in text.indices {
+                let typed = String(text[...end])
+                replies.edit { editor in
+                    if case .text = editor.prompt { editor.setReply(typed) } else { editor.setOther(typed) }
                 }
+                try? await Task.sleep(for: .milliseconds(55))
             }
+        }
+        for step in (environment["AGENT_FLOAT_OPEN_REPLY_STEPS"] ?? "").split(separator: ";").compactMap({ Int($0) }) {
+            await pause()
+            replies.choose(step)
+            await pause()
+            replies.edit { $0.advance() }
+        }
+        let change = (environment["AGENT_FLOAT_OPEN_REPLY_EDIT"] ?? "").split(separator: ":").compactMap { Int($0) }
+        if change.count == 2 {
+            await pause()
+            replies.edit { $0.edit(question: change[0]) }
+            await pause()
+            replies.choose(change[1])
+            await pause()
+            replies.edit { $0.advance() }
+        }
+        if environment["AGENT_FLOAT_OPEN_REPLY_SEND"] == "1" {
+            await pause()
+            replyPrimary()
         }
     }
 
@@ -995,6 +1047,9 @@ final class PanelController: NSObject {
 
     private func applyFrame(_ frame: CGRect) {
         guard panel.frame != frame else { return }
+        // Render pending state at the old size first. Otherwise it is laid out at that size in the middle of the new
+        // window, and the next animation makes the whole panel drop and slide back up.
+        hostingView.layoutSubtreeIfNeeded()
         isAdjustingFrame = true
         defer { isAdjustingFrame = false }
         lastAppliedFrame = frame
@@ -1082,7 +1137,10 @@ final class PanelController: NSObject {
         _ measurer: NSHostingView<ListMeasure>, groups: [SessionGroup], failed: [AgentSession], unseen: Set<SessionKey>,
         board: BoardContent?, inline: InlineReply? = nil, width: CGFloat = Layout.listWidth
     ) -> CGFloat {
-        measurer.rootView = ListMeasure(groups: groups, failed: failed, unseen: unseen, board: board, inline: inline, width: width)
+        let list = ListMeasure(groups: groups, failed: failed, unseen: unseen, board: board, inline: inline, width: width)
+        // The inline row reads the reply state itself, and a reused view reports the size from before the last change.
+        if inline != nil { return ceil(NSHostingView(rootView: list).fittingSize.height) }
+        measurer.rootView = list
         return ceil(measurer.fittingSize.height)
     }
 

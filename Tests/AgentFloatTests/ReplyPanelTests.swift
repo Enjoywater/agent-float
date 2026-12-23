@@ -181,6 +181,64 @@ private final class ChangingProvider: AgentProvider {
         #expect(rig.model.failedSessions.isEmpty)
     }
 
+    /// The row grows while sending and shrinks for the result; the panel must fit each state, not the one before it.
+    @Test func inlineReplyFitsEachState() async throws {
+        let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog), Self.session("b", .running)], reply: ["AGENT_FLOAT_FAKE_REPLY_STAGE_DELAY": "0.1"])
+        rig.controller.presentation.replyPlacement = .inline
+        rig.controller.debugExpand()
+        func needed() -> CGFloat {
+            let inline = InlineReply(center: rig.replies, actions: rig.controller.presentation.replyActions)
+            let list = NSHostingView(rootView: ListMeasure(
+                groups: rig.model.groups, unseen: [], inline: inline, width: ReplyLayout.width - Layout.panelPadding * 2
+            ))
+            return Layout.panelChromeHeight + ceil(list.fittingSize.height)
+        }
+        try rig.openReply("a")
+        rig.replies.choose(0)
+        let editing = rig.controller.presentation.panelHeight
+        #expect(editing == needed())
+
+        rig.replies.send()
+        let sending = rig.controller.presentation.panelHeight
+        #expect(sending == needed())
+        #expect(sending > editing)
+
+        await Self.wait(0.7)
+        guard case .result(.delivered) = rig.replies.phase else {
+            Issue.record("보낸 결과가 나와야 함: \(rig.replies.phase)")
+            return
+        }
+        #expect(rig.controller.presentation.panelHeight == needed())
+        #expect(rig.controller.presentation.panelHeight < editing)
+        rig.controller.debugCollapse()
+    }
+
+    /// A reply that grows must extend downward; the panel once dropped by half the growth and slid back up.
+    @Test func growingKeepsThePanelAtTheTop() async throws {
+        let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog), Self.session("b", .running)], reply: ["AGENT_FLOAT_FAKE_REPLY_STAGE_DELAY": "0.3"])
+        rig.controller.debugExpand()
+        await Self.wait(0.6)
+        try rig.openReply("a")
+        await Self.wait(0.6)
+        rig.replies.choose(0)
+        await Self.wait(0.3)
+        let before = rig.controller.panel.frame.height
+
+        rig.controller.presentation.replyActions.primary()
+        #expect(rig.controller.panel.frame.height > before)
+        let root = try #require(rig.controller.hostingView.layer)
+        var lowest: CGFloat = 0
+        for _ in 0..<6 {
+            await Self.wait(0.03)
+            for layer in root.sublayers ?? [] {
+                let frame = layer.convert(layer.bounds, to: root)
+                lowest = max(lowest, root.isGeometryFlipped || root.contentsAreFlipped() ? frame.minY : root.bounds.height - frame.maxY)
+            }
+        }
+        #expect(lowest < 1)
+        rig.controller.debugCollapse()
+    }
+
     /// Clicking Send does not end Hangul composition, and SwiftUI stores the text only once it ends.
     @Test func sendingCommitsTheSyllableBeingComposed() async throws {
         let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog)])
