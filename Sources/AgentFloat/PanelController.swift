@@ -103,6 +103,7 @@ final class PanelController: NSObject {
     private var pillResizeTask: Task<Void, Never>?
     private var dragSettleTask: Task<Void, Never>?
     private var buttonWatchTask: Task<Void, Never>?
+    private var alignTask: Task<Void, Never>?
     private var mouseDownMonitor: Any?
     private var keyMonitor: Any?
     /// Remember the frontmost app before replying and restore its keyboard input on close (v1.2 design §4.7).
@@ -448,6 +449,7 @@ final class PanelController: NSObject {
         withAnimation(Motion.spring) {
             presentation.isGlassExpanded = true
         }
+        alignContentWhenSettled()
         // Grow the glass before introducing the list so it reads as one expanding surface.
         listFadeTask = after(Motion.listFadeInDelay) { controller in
             guard controller.generation == generation else { return }
@@ -604,6 +606,21 @@ final class PanelController: NSObject {
             let settled = self.expandedWindowFrame(height: self.presentation.panelHeight)
             self.applyFrame(settled)
             DebugLog.write("height settled window=\(settled.height) panel=\(self.presentation.panelHeight)")
+        }
+    }
+
+    /// A scroll view laid out while the width animates stays scrolled sideways by a fraction of a point. Its text then
+    /// falls between pixels, which is visible as blur on 1x displays.
+    private func alignContentWhenSettled() {
+        alignTask?.cancel()
+        alignTask = after(Motion.pillShrinkDelay) { controller in
+            func align(_ view: NSView) {
+                if let clip = view as? NSClipView, clip.bounds.minX != 0 {
+                    clip.setBoundsOrigin(CGPoint(x: 0, y: clip.bounds.minY))
+                }
+                view.subviews.forEach(align)
+            }
+            align(controller.hostingView)
         }
     }
 
@@ -816,6 +833,7 @@ final class PanelController: NSObject {
         // Laying out can report the new content height and resize right here. Animating to the same size again would
         // complete at once and shrink the window while the panel inside is still tall.
         guard width != presentation.panelWidth || panelHeight != presentation.panelHeight else { return }
+        alignContentWhenSettled()
         resizeGeneration += 1
         let generation = resizeGeneration
         withAnimation(isReduced ? Motion.crossfade : Motion.spring) {

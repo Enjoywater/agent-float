@@ -294,6 +294,30 @@ private final class ChangingProvider: AgentProvider {
         rig.controller.debugCollapse()
     }
 
+    /// A scrolling part that came to rest scrolled sideways by a fraction of a point, which blurs its text on 1x displays.
+    @Test(arguments: [ReplyPlacement.panel, .inline]) func contentRestsOnWholePoints(placement: ReplyPlacement) async throws {
+        let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog), Self.session("b", .running)])
+        rig.controller.presentation.replyPlacement = placement
+        func sideways() -> [CGFloat] {
+            func clips(in view: NSView) -> [NSClipView] {
+                (view as? NSClipView).map { [$0] } ?? view.subviews.flatMap(clips)
+            }
+            return clips(in: rig.controller.hostingView).map { ($0.bounds.minX * 1000).rounded() / 1000 }
+        }
+        rig.controller.debugExpand()
+        rig.putMouseOnPanel()
+        await Self.wait(0.9)
+        #expect(sideways() == [0], "list")
+        try rig.openReply("a")
+        await Self.wait(0.9)
+        #expect(sideways() == [0], "reply")
+        rig.controller.presentation.replyActions.back()
+        await Self.wait(0.9)
+        #expect(sideways() == [0], "list again")
+        rig.controller.debugCollapse()
+        await Self.wait(0.7)
+    }
+
     /// Clicking Send does not end Hangul composition, and SwiftUI stores the text only once it ends.
     @Test func sendingCommitsTheSyllableBeingComposed() async throws {
         let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog)])
