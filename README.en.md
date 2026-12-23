@@ -176,7 +176,7 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 |---|---|---|
 | tmux, in any terminal, including Orca team tmux | Send | Send |
 | Orca | Send | Send |
-| Ghostty | Send only to the selected, unsplit tab in a visible window; otherwise read-only | Send under the same restrictions |
+| Ghostty | Send only when the tab title matches the session title and it is the selected, unsplit tab in a visible window; otherwise read-only | Send under the same restrictions |
 | Herdr · Terminal.app · iTerm2 · others | Read-only | Read-only |
 
 ### No Verification, No Send
@@ -190,6 +190,8 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 
 - Delivery sends one input at a time and verifies each screen change, then compares the recorded answer with the intended answer. If verification fails, it stops and explains why, such as an existing terminal draft or a changed question.
 - Text composers can contain faint suggestions even when empty. tmux exposes faint styling; Orca exposes actual text through `draft`, so both can check before input. Ghostty exposes neither, so delivery inserts one probe character. It continues only if the field contains that character alone. If an existing draft was found, it erases the probe and stops.
+- A reply view opened as read-only becomes sendable within seconds after you select the Ghostty tab or grant permission. You do not need to reopen it.
+- Nothing is sent while a tmux pane is in copy mode, because keys would not reach the agent. Leave copy mode, then send again.
 - Replies are limited to 800 UTF-16 units for both agents, based on Claude Code's long-paste folding into `[Pasted text]`.
 - Replies beginning with `/`, `!`, `#`, or `?`, containing `@`, ending with `\`, or spanning multiple lines must be sent in the terminal: completion, help, or newline handling can intercept Enter.
 - Interrupted delivery or a mismatched recording leaves red `FAIL` at the front of the pill and a `Needs attention` group at the top of the list. Clear it explicitly with `Close` or `Open in Terminal` in its failure view, or by Command-clicking the row.
@@ -359,6 +361,7 @@ Herdr support targets the desktop app using `herdr-core` and `herdr-app`, rather
 - Reply screen recognition depends on measured Claude Code 2.1.309 and 2.1.356 and Codex 0.165.0 layouts. Changed screens stop delivery before input or leave a failure if input started.
 - Apart from leaving out sessions Orca runs without a terminal, no automated/manual Claude session filter exists. See [Why Sessions You Did Not Launch May Appear](#why-sessions-you-did-not-launch-may-appear) for numeric or temporary job names.
 - Ghostty text probing can briefly insert/erase one character in an existing draft. Hidden, other-Space, or split tabs remain read-only.
+- A Ghostty tab whose title you changed yourself cannot be confirmed as the session's tab, so replies are read-only. Names set with Claude Code's `/rename` also become the tab title and work.
 - Approval is always handled in the terminal; the panel shows details only.
 - Orca suggestions may look like actual draft text and block delivery. Reply in the terminal when the suggestion cannot be distinguished from a draft.
 
@@ -387,7 +390,7 @@ AGENT_FLOAT_TEST_LIVE_CODEX=1 swift test --filter liveSharedDaemonReadOnlySmoke
 AGENT_FLOAT_TEST_LIVE_NAVIGATION=1 swift test --filter liveDetectedGhosttySessionCanBeFocused
 ```
 
-Earlier validation displayed only one live TUI among three server threads and verified Ghostty navigation. Reply integration was tested with an isolated Codex home, local fake model responses, and a real TUI inside isolated tmux, verifying choices, notes, text, and two questions in sequence. These delivery checks made no model API calls. See the fixture manifest and optional checks in [Codex validation and scope](docs/codex-detection.md#검증과-범위) (Korean).
+Earlier validation displayed only one live TUI among three server threads and verified Ghostty navigation. Reply integration was tested with an isolated Codex home, local fake model responses, and a real TUI inside isolated tmux, verifying choices, notes, text, and two questions in sequence. Claude Code 2.1.356 was isolated the same way, verifying recorded answers for choices, custom text, multi-select, two questions, and a text reply. These delivery checks made no model API calls. See the fixture manifest and optional checks in [Codex validation and scope](docs/codex-detection.md#검증과-범위) (Korean).
 
 <details>
 <summary>Development Environment Variables</summary>
@@ -429,7 +432,7 @@ Sources/
   AgentFloat/            App (NSPanel, SwiftUI views, menu bar)
 Tests/
   AgentFloatCoreTests/   Core unit tests and screen fixtures
-  AgentFloatTests/       Reply view state (ReplyCenter) and status board panel tests
+  AgentFloatTests/       Reply view state (ReplyCenter), panel position and collapse, and status board panel tests
 docs/
   specs/                 Design documents and UI concepts
   plans/                 Implementation plans and rulings

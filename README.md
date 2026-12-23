@@ -176,7 +176,7 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 |---|---|---|
 | tmux (어느 터미널 안이든, Orca 팀 tmux 포함) | 보냄 | 보냄 |
 | Orca | 보냄 | 보냄 |
-| Ghostty | 보냄 — 지금 보이는 창의 선택된 탭이고 분할이 없을 때만. 그 밖은 보기만 | 보냄 — 질문 창과 같은 조건 |
+| Ghostty | 보냄 — 탭 제목이 세션 제목과 같고, 지금 보이는 창의 선택된 탭이며, 분할이 없을 때만. 그 밖은 보기만 | 보냄 — 질문 창과 같은 조건 |
 | Herdr · Terminal.app · iTerm2 · 그 밖 | 보기만 | 보기만 |
 
 ### 확인할 수 없으면 보내지 않는다
@@ -190,6 +190,8 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 - 보내기는 터미널에 키를 하나씩 넣고 매번 화면이 그 키대로 바뀌었는지 확인한 뒤, 기록된 답이 고른 답과 같은지 대조한다. 확인할 수 없으면 보내지 않고 이유를 보여 준다 (터미널에 쓰던 글이 있음, 질문이 바뀜 등)
 - 답변 끝의 질문은 빈 입력 칸에도 흐린 안내 문구가 떠서, 입력 칸에 쓰던 글이 있는지 먼저 가린다: tmux는 글자 스타일(흐림)로, Orca는 입력 칸 글을 따로 알려 주는 `draft`로 넣기 전에 가린다. Ghostty는 둘 다 알려 주지 않아 첫 글자 하나를 넣어 보고, 입력 칸이 그 글자뿐일 때만 나머지를 넣는다. 쓰던 글이 있었으면 그 글자를 지우고 보내지 않는다
+- 보기만으로 열린 답장 화면은 Ghostty 탭을 고르거나 권한을 허용하면 몇 초 안에 보낼 수 있는 상태로 바뀐다. 다시 열 필요가 없다
+- tmux pane이 복사 모드면 키가 에이전트에 닿지 않으므로 보내지 않는다. 복사 모드에서 나온 뒤 다시 보낸다
 - 답장 길이는 두 에이전트 모두 800자(UTF-16 단위)로 제한한다. 이 제한은 Claude Code가 긴 붙여넣기를 `[Pasted text]`로 접는 동작을 기준으로 두었다
 - `/`·`!`·`#`·`?`로 시작하거나 `@`가 든 답, `\`로 끝나는 답, 여러 줄 답은 자동 완성·도움말·줄바꿈이 Enter를 가로챌 수 있어 터미널에서 직접 보낸다
 - 보내다 멈추거나 기록이 다르면 알약 맨 앞에 빨간 `FAIL`, 목록 맨 위에 "확인 필요"가 남는다. 그 줄의 실패 화면에서 `닫기`·`터미널에서 열기`를 누르거나 ⌘+클릭해야 꺼진다
@@ -359,6 +361,7 @@ Herdr 지원은 구형 `herdr` CLI가 아니라 `herdr-core`와 `herdr-app`을 �
 - 답하기는 Claude Code(2.1.309·2.1.356 실측)와 Codex(0.165.0 실측)의 질문 창·입력 칸 모양에 기대고 있다. 모양이 바뀌면 키를 넣기 전이면 보내지 않고, 넣는 도중이면 거기서 멈춰 실패로 표시한다
 - Orca가 터미널 없이 실행한 세션을 빼는 것 말고는, Claude 자동화 세션을 직접 실행한 세션과 나누는 표시·필터가 아직 없다. 숫자나 임시 작업 이름으로 표시되는 이유는 [직접 실행하지 않은 세션이 보이는 이유](#직접-실행하지-않은-세션이-보이는-이유) 참고
 - Ghostty에서 답변 끝의 질문에 답할 때 입력 칸에 쓰던 글이 있으면, 넣어 본 글자 하나가 잠깐 붙었다 지워진다. 가려진 탭·다른 데스크탑의 창·분할된 탭에는 답할 수 없다(보기만)
+- Ghostty 탭 제목을 직접 바꾸면 그 세션의 탭인지 확인할 수 없어 답할 수 없다(보기만). Claude Code의 `/rename`으로 바꾼 이름은 탭 제목에도 쓰이므로 괜찮다
 - 승인 대기에는 답할 수 없다(내용만 보여 줌)
 - Orca에서 흐린 다음 입력 제안이 떠 있으면 쓰던 글로 판단해 답장을 보내지 않는다. 제안과 실제 입력을 구분할 수 없어 터미널에서 직접 답해야 한다
 
@@ -387,7 +390,7 @@ AGENT_FLOAT_TEST_LIVE_CODEX=1 swift test --filter liveSharedDaemonReadOnlySmoke
 AGENT_FLOAT_TEST_LIVE_NAVIGATION=1 swift test --filter liveDetectedGhosttySessionCanBeFocused
 ```
 
-실제 사용자 환경에서는 서버에 남은 3개 중 열린 Codex TUI 1개만 표시되는 것과 Ghostty 이동을 확인했다. 답장은 임시 Codex 홈·로컬 가짜 모델 응답 서버·격리된 tmux의 실제 Codex TUI에서 선택지, notes 직접 입력, 본문 답장, 두 질문 연속 답장을 전송하고 기록이 일치하는지 확인했다. 이 전송 검증에는 실제 모델 API를 호출하지 않았다. 재현용 fixture manifest와 선택적 검사 설정은 [Codex 검증과 범위](docs/codex-detection.md#검증과-범위)를 참고한다.
+실제 사용자 환경에서는 서버에 남은 3개 중 열린 Codex TUI 1개만 표시되는 것과 Ghostty 이동을 확인했다. 답장은 임시 Codex 홈·로컬 가짜 모델 응답 서버·격리된 tmux의 실제 Codex TUI에서 선택지, notes 직접 입력, 본문 답장, 두 질문 연속 답장을 전송하고 기록이 일치하는지 확인했다. Claude Code는 2.1.356을 같은 방식으로 격리해 선택지, 직접 쓰기, 여러 개 고르기, 질문 두 개, 본문 답장의 기록 일치를 확인했다. 이 전송 검증에는 실제 모델 API를 호출하지 않았다. 재현용 fixture manifest와 선택적 검사 설정은 [Codex 검증과 범위](docs/codex-detection.md#검증과-범위)를 참고한다.
 
 <details>
 <summary>개발용 환경 변수</summary>
@@ -429,7 +432,7 @@ Sources/
   AgentFloat/            앱 (NSPanel, SwiftUI 화면, 메뉴바)
 Tests/
   AgentFloatCoreTests/   Core 단위 테스트와 화면 fixture
-  AgentFloatTests/       답장 화면 상태(ReplyCenter)·외부 상태 패널 테스트
+  AgentFloatTests/       답장 화면 상태(ReplyCenter)·패널 위치와 접힘·외부 상태 패널 테스트
 docs/
   specs/                 설계 문서와 화면 시안
   plans/                 구현 계획과 결정 기록(rulings)
