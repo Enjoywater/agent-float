@@ -286,7 +286,19 @@ import Testing
     @Test func uniqueMatchKeepsSingleTitle() {
         let terminals = [terminal("A", "✳ 캐시 만료 정책 정리", "/Users/me/other"), terminal("B", "✳ 검색 색인 재구성", "/Users/me/work")]
         #expect(GhosttyMatcher.uniqueMatch(title: "캐시 만료 정책 정리", cwd: "/Users/me/work", in: terminals)?.id == "A")
+    }
+
+    /// The only agent tab in the folder can belong to another session; a reply must not go there.
+    @Test func uniqueMatchRefusesAnotherSessionsTab() {
+        let terminals = [terminal("B", "✳ 검색 색인 재구성", "/Users/me/work")]
+        #expect(GhosttyMatcher.uniqueMatch(title: "캐시 만료 정책 정리", cwd: "/Users/me/work", in: terminals) == nil)
+        #expect(GhosttyMatcher.uniqueMatch(title: nil, cwd: "/Users/me/work", in: terminals) == nil)
+    }
+
+    @Test func uniqueMatchFindsAnUntitledSessionByItsDefaultTitle() {
+        let terminals = [terminal("A", "✳ Claude Code", "/Users/me/other"), terminal("B", "◐ Claude Code", "/Users/me/work")]
         #expect(GhosttyMatcher.uniqueMatch(title: nil, cwd: "/Users/me/work", in: terminals)?.id == "B")
+        #expect(GhosttyMatcher.uniqueMatch(title: nil, cwd: "/Users/me/elsewhere", in: [terminals[0]]) == nil)
     }
 
     @Test func windowKeyIgnoresGlyphAndNormalization() {

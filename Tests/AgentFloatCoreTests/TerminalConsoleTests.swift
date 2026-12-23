@@ -115,10 +115,21 @@ private struct StubConsole: TerminalConsole {
 
     @Test func tmuxReadsPaneWithStyles() async throws {
         let ansi = String(decoding: try fixtureData("prompt-suggestion", "ansi"), as: UTF8.self)
-        let runner = FakeCommandRunner { _ in ansi }
+        let runner = FakeCommandRunner { _ in "0\n" + ansi }
         let screen = try await TmuxConsole(runner: runner, executable: tmuxExe).readScreen(of: tmuxSession)
-        #expect(await runner.calls == [.init(executable: tmuxExe, arguments: ["-S", socket, "capture-pane", "-p", "-e", "-t", "%7"])])
+        #expect(await runner.calls == [.init(executable: tmuxExe, arguments: [
+            "-S", socket, "display-message", "-p", "-t", "%7", "#{pane_in_mode}", ";", "capture-pane", "-p", "-e", "-t", "%7",
+        ])])
         #expect(ClaudeScreen.interpret(screen) == .prompt(draft: ""))
+    }
+
+    /// Keys would scroll or leave copy mode instead of reaching the agent.
+    @Test func tmuxPaneInCopyModeIsUnreadable() async throws {
+        let ansi = String(decoding: try fixtureData("prompt-suggestion", "ansi"), as: UTF8.self)
+        let runner = FakeCommandRunner { _ in "1\n" + ansi }
+        await #expect(throws: NavigationError.self) {
+            try await TmuxConsole(runner: runner, executable: tmuxExe).readScreen(of: tmuxSession)
+        }
     }
 
     @Test func tmuxRejectsUnsafeLocator() async throws {
@@ -215,6 +226,19 @@ private struct StubConsole: TerminalConsole {
         let runner = FakeCommandRunner { _ in orcaScreenJSON(orcaPromptTail("❯"), draft: "응, 진행해 줘") }
         let screen = try await OrcaConsole(runner: runner).readScreen(of: orcaSession)
         #expect(ClaudeScreen.interpret(screen) == .prompt(draft: "응, 진행해 줘"))
+        #expect(screen.composerDraft == nil)
+    }
+
+    /// With text in the composer Orca returns only the marker, so nothing follows "›".
+    @Test func orcaDraftIsTheCodexPromptInput() async throws {
+        let runner = FakeCommandRunner { _ in orcaScreenJSON(["• 정리했습니다.", "", "›", "", "  model default"], draft: "응, 진행해 줘") }
+        let session = AgentSession(
+            key: SessionKey(providerId: "codex", sessionId: "s1"), agentName: "Codex", title: "정리", cwd: "/Users/me/work",
+            status: .waiting, waitReason: .bodyQuestion, statusSince: .distantPast, isStale: false, lastActivityAt: nil,
+            terminalApp: .orca, locator: .orca(tabId: "t1", leafId: "l1", handle: handle), prompt: bodyPrompt
+        )
+        let screen = try await OrcaConsole(runner: runner).readScreen(of: session)
+        #expect(CodexScreen.interpret(screen) == .prompt(draft: "응, 진행해 줘"))
         #expect(screen.composerDraft == nil)
     }
 

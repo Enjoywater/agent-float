@@ -26,12 +26,17 @@ public struct ChoiceDialog: Equatable, Sendable {
     /// Text currently in the direct-input field, empty when absent.
     public let otherDraft: String
     public let notesActive: Bool
+    /// Enter on the Submit row of a lone multi-select question sends the answer at once instead of asking to confirm.
+    public let submitsWithoutReview: Bool
 
-    public init(questionText: String, rows: [ChoiceRow], otherDraft: String, notesActive: Bool = false) {
+    public init(
+        questionText: String, rows: [ChoiceRow], otherDraft: String, notesActive: Bool = false, submitsWithoutReview: Bool = false
+    ) {
         self.questionText = questionText
         self.rows = rows
         self.otherDraft = otherDraft
         self.notesActive = notesActive
+        self.submitsWithoutReview = submitsWithoutReview
     }
 
     public var focusedIndex: Int? {
@@ -47,13 +52,17 @@ public enum ScreenState: Equatable, Sendable {
     case unrecognized
 }
 
-/// Recognize Claude Code 2.1.309 dialogs, confirmation, and prompts from rendered text (v1.2 reply rulings measurements).
+/// Recognize Claude Code dialogs, confirmation, and prompts from rendered text (v1.2 reply rulings measurements).
+/// Two dialog layouts exist: a checkbox header with a Chat row (2.1.309), and an "Ask" header indented by two columns
+/// without a Chat row (2.1.356). Sessions of both kinds can be open at once, so keep reading both.
 public enum ClaudeScreen {
-    static let otherPlaceholders: Set<String> = ["Type something.", "Type something"]
+    static let otherPlaceholders: Set<String> = ["Type something.", "Type something", "Type something else"]
     static let chatLabel = "Chat about this"
-    static let submitLabel = "Submit"
+    /// Multi-select action rows; Next replaces Submit while more questions follow (2.1.356).
+    static let actionLabels: Set<String> = ["Submit", "Next"]
     static let reviewMarker = "Ready to submit your answers?"
     static let reviewSubmitLabel = "Submit answers"
+    static let reviewCancelLabel = "Cancel"
     /// Compare only the question prefix, which remains stable when terminal widths wrap differently.
     static let questionPrefixLength = 24
 
@@ -62,10 +71,13 @@ public enum ClaudeScreen {
         if let promptIndex = activePromptIndex(lines) {
             return .prompt(draft: promptDraft(screen, from: promptIndex))
         }
-        if let headerIndex = lines.lastIndex(where: isHeaderLine) {
-            return dialogState(Array(lines[(headerIndex + 1)...]))
+        guard let header = lastHeader(lines) else { return .unrecognized }
+        let body = Array(lines[(header.index + 1)...])
+        switch header.kind {
+        case .checkbox: return dialogState(body)
+        case .ask: return askState(body, hasTabs: false)
+        case .askTabs: return askState(body, hasTabs: true)
         }
-        return .unrecognized
     }
 
     /// For terminals exposing composer text separately, such as Orca draft (S5), screen text contains only faint suggestions.
@@ -86,7 +98,7 @@ public enum ClaudeScreen {
     /// Only the bottommost rendered prompt is current; return nil for old scrollback prompts or a later dialog.
     private static func activePromptIndex(_ lines: [String]) -> Int? {
         guard let promptIndex = lines.lastIndex(where: isPromptLine) else { return nil }
-        if let headerIndex = lines.lastIndex(where: isHeaderLine), headerIndex > promptIndex { return nil }
+        if let header = lastHeader(lines), header.index > promptIndex { return nil }
         return promptIndex
     }
 
@@ -119,11 +131,29 @@ public enum ClaudeScreen {
         return first == "☐" || first == "☒"
     }
 
+    private enum HeaderKind {
+        case checkbox
+        /// "Ask · header" for one question; tabs ending in Submit for several.
+        case ask, askTabs
+    }
+
+    private static func lastHeader(_ lines: [String]) -> (index: Int, kind: HeaderKind)? {
+        for index in lines.indices.reversed() {
+            if isHeaderLine(lines[index]) { return (index, .checkbox) }
+            // A reply can also contain a line starting with "Ask"; the dialog's own follows a rule.
+            guard lines[index].hasPrefix("  Ask "), index > 0, lines[index - 1].hasPrefix("─") else { continue }
+            if lines[index].hasPrefix("  Ask · ") { return (index, .ask) }
+            if lines[index].hasPrefix("  Ask  ") { return (index, .askTabs) }
+        }
+        return nil
+    }
+
     // MARK: Question dialogs
 
     private struct ParsedRow {
         let number: Int?
         let row: ChoiceRow
+        var hasCheckbox = false
     }
 
     private static func dialogState(_ body: [String]) -> ScreenState {
@@ -139,12 +169,60 @@ public enum ClaudeScreen {
             .map(questionLine)
             .filter { !$0.isEmpty }
             .joined(separator: " ")
-        let parsed = body[firstRow...].compactMap(parseRow)
-        let rows = classify(parsed)
+        let parsed = parsedRows(body)
+        let rows = classify(parsed.map(\.item))
         guard !question.isEmpty, rows.contains(where: { $0.kind == .option }) else { return .unrecognized }
-        let other = rows.first { $0.kind == .other }
-        let draft = other.map { otherPlaceholders.contains($0.label) ? "" : $0.label } ?? ""
+        let other = rows.firstIndex { $0.kind == .other }
+        let draft = other.map { otherDraft(rows[$0].label, continuedIn: body[(parsed[$0].index + 1)...]) } ?? ""
         return .choiceDialog(ChoiceDialog(questionText: question, rows: rows, otherDraft: draft))
+    }
+
+    /// The 2.1.356 layout: the same rows two columns further in, with direct input always numbered last.
+    private static func askState(_ body: [String], hasTabs: Bool) -> ScreenState {
+        let lines = body.prefix { !$0.hasPrefix("─") && !isAskFooter($0) }
+            .map { $0.hasPrefix("  ") ? String($0.dropFirst(2)) : $0 }
+        let parsed = parsedRows(lines)
+        guard let first = parsed.first else { return .unrecognized }
+
+        let numbered = parsed.filter { $0.item.number != nil }
+        if hasTabs, numbered.map(\.item.row.label) == [reviewSubmitLabel, reviewCancelLabel] {
+            return .review(focusedOnSubmit: numbered[0].item.row.isFocused)
+        }
+        let question = lines[..<first.index].map(questionLine).filter { !$0.isEmpty }.joined(separator: " ")
+        guard !question.isEmpty, numbered.count > 1, let other = numbered.last else { return .unrecognized }
+        let rows = parsed.map { entry in
+            let row = entry.item.row
+            return ChoiceRow(
+                label: row.label, isFocused: row.isFocused, isChecked: row.isChecked,
+                kind: entry.index == other.index ? .other : row.kind
+            )
+        }
+        return .choiceDialog(ChoiceDialog(
+            questionText: question, rows: rows,
+            otherDraft: otherDraft(other.item.row.label, continuedIn: lines[(other.index + 1)...]),
+            submitsWithoutReview: !hasTabs
+        ))
+    }
+
+    /// Only multi-select has action rows; elsewhere such a line is a description or the end of a wrapped answer.
+    private static func parsedRows(_ lines: [String]) -> [(index: Int, item: ParsedRow)] {
+        let parsed = lines.indices.compactMap { index in parseRow(lines[index]).map { (index: index, item: $0) } }
+        let isMultiSelect = parsed.contains { $0.item.hasCheckbox }
+        return parsed.filter { isMultiSelect || $0.item.row.kind != .submit }
+    }
+
+    /// Key hints below the dialog; narrow terminals drop some of them. Orca may omit the blank line above.
+    private static func isAskFooter(_ line: String) -> Bool {
+        ["to navigate", "to cancel", "enter to "].contains(where: line.contains)
+    }
+
+    /// Long answers wrap below the direct-input row; reading only its first line would look like lost text.
+    private static func otherDraft(_ label: String, continuedIn following: ArraySlice<String>) -> String {
+        if otherPlaceholders.contains(label) { return "" }
+        let continuation = following.prefix {
+            !$0.hasPrefix("─") && !$0.allSatisfy(\.isWhitespace) && parseRow($0) == nil
+        }
+        return ([label] + continuation.map { $0.trimmingCharacters(in: .whitespaces) }).joined(separator: " ")
     }
 
     /// Wrapped questions repeat the vertical gutter on each line.
@@ -156,6 +234,8 @@ public enum ClaudeScreen {
 
     /// Option numbers start one space after the pointer (two for aligned two-digit numbers); descriptions indent five spaces.
     static let maxRowIndent = 2
+    /// Action rows align with option labels; multi-select descriptions sit four columns further in.
+    static let maxActionIndent = 4
 
     /// Parse pointer/number/label or checked options; unnumbered Submit/description/deeply indented lines return nil.
     private static func parseRow(_ line: String) -> ParsedRow? {
@@ -163,20 +243,25 @@ public enum ClaudeScreen {
         let isFocused = marker == "❯"
         let afterMarker = line.dropFirst()
         let rest = afterMarker.drop(while: { $0 == " " })
-        if rest.trimmingCharacters(in: .whitespaces) == submitLabel {
-            return ParsedRow(number: nil, row: ChoiceRow(label: submitLabel, isFocused: isFocused, isChecked: false, kind: .submit))
+        let action = rest.trimmingCharacters(in: .whitespaces)
+        if actionLabels.contains(action), afterMarker.count - rest.count <= maxActionIndent {
+            return ParsedRow(number: nil, row: ChoiceRow(label: action, isFocused: isFocused, isChecked: false, kind: .submit))
         }
         guard afterMarker.count - rest.count <= maxRowIndent,
               let match = rest.wholeMatch(of: /(\d+)\. (.*)/), let number = Int(match.output.1) else { return nil }
         var label = String(match.output.2).trimmingCharacters(in: .whitespaces)
         var isChecked = false
+        let hasCheckbox = label.hasPrefix("[✔]") || label.hasPrefix("[ ]")
         if label.hasPrefix("[✔]") {
             isChecked = true
             label = String(label.dropFirst(3)).trimmingCharacters(in: .whitespaces)
         } else if label.hasPrefix("[ ]") {
             label = String(label.dropFirst(3)).trimmingCharacters(in: .whitespaces)
         }
-        return ParsedRow(number: number, row: ChoiceRow(label: label, isFocused: isFocused, isChecked: isChecked, kind: .option))
+        return ParsedRow(
+            number: number, row: ChoiceRow(label: label, isFocused: isFocused, isChecked: isChecked, kind: .option),
+            hasCheckbox: hasCheckbox
+        )
     }
 
     /// Locate direct input by position immediately before Chat, since typing replaces its placeholder text.

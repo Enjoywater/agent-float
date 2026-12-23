@@ -154,7 +154,7 @@ struct CodexTerminalInventory: Sendable {
             }
         }
         if programs.contains("Orca") {
-            let output = try SyncCommand.run("/usr/bin/env", ["orca", "terminal", "list", "--json"])
+            let output = try SyncCommand.run(OrcaCLI.executable, ["terminal", "list", "--json"])
             let json = try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any]
             let terminals = (json?["result"] as? [String: Any])?["terminals"] as? [[String: Any]] ?? []
             for t in terminals {

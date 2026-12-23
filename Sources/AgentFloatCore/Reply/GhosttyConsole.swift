@@ -65,8 +65,7 @@ public struct GhosttyConsole: TerminalConsole {
         guard case let .ghostty(title, cwd) = session.locator else { return .failure(.unsupportedTerminal("Ghostty")) }
         guard let terminal = GhosttyMatcher.uniqueMatch(title: title, cwd: cwd, in: terminals) else {
             // Lists include other Spaces: no candidates means missing, while non-unique candidates mean duplicate titles.
-            let lenient = GhosttyMatcher.match(title: title, cwd: cwd, in: terminals)
-            return .failure(lenient == nil ? .tabNotFound : .ambiguousTab)
+            return .failure(GhosttyMatcher.titled(title, in: terminals).isEmpty ? .tabNotFound : .ambiguousTab)
         }
         guard let placement = try? await placement(of: terminal) else { return .failure(.hiddenTab) }
         guard placement.terminalCount == 1 else { return .failure(.splitTab) }

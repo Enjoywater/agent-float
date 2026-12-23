@@ -34,15 +34,21 @@ public struct NavigatorRegistry: Sendable {
     /// Bound navigation that may wait indefinitely for a first-run Automation prompt.
     /// On timeout, cancel navigation and its child commands before throwing timedOut (R23).
     public func navigate(to session: AgentSession, timeout: Duration) async throws {
-        try await withThrowingTaskGroup(of: Void.self) { group in
-            group.addTask { try await navigate(to: session) }
-            group.addTask {
-                try await Task.sleep(for: timeout)
-                throw NavigationError.timedOut
-            }
-            // The first completed task decides the result; cancel and discard the other.
-            defer { group.cancelAll() }
-            try await group.next()
+        try await withTimeout(timeout) { try await navigate(to: session) }
+    }
+}
+
+/// Throw timedOut when work takes longer; cancelling it also ends its child commands.
+func withTimeout<Value: Sendable>(_ timeout: Duration, _ work: @escaping @Sendable () async throws -> Value) async throws -> Value {
+    try await withThrowingTaskGroup(of: Value.self) { group in
+        group.addTask { try await work() }
+        group.addTask {
+            try await Task.sleep(for: timeout)
+            throw NavigationError.timedOut
         }
+        // The first completed task decides the result; cancel and discard the other.
+        defer { group.cancelAll() }
+        guard let first = try await group.next() else { throw NavigationError.timedOut }
+        return first
     }
 }

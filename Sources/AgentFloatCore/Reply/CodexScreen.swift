@@ -9,7 +9,7 @@ public enum CodexScreen {
            !lines[(footer + 1)...].contains(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("› ") }) {
             return dialog(screen, header: header, footer: footer)
         }
-        guard let index = lines.lastIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("› ") || $0.trimmingCharacters(in: .whitespaces) == "›" }) else {
+        guard let index = lines.lastIndex(where: isPromptLine) else {
             return .unrecognized
         }
         var draft = promptText(screen, index: index)
@@ -23,12 +23,18 @@ public enum CodexScreen {
     }
 
     public static func placingPromptInput(_ screen: ConsoleScreen) -> ConsoleScreen {
-        guard case .prompt = interpret(screen), let index = screen.lines.lastIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("› ") }) else { return screen }
+        guard case .prompt = interpret(screen), let index = screen.lines.lastIndex(where: isPromptLine) else { return screen }
         var lines = screen.lines
         lines[index] = "› " + (screen.composerDraft ?? "")
         var next = index + 1
         while next < lines.count, !lines[next].trimmingCharacters(in: .whitespaces).isEmpty { lines[next] = ""; next += 1 }
         return ConsoleScreen(lines: lines, faint: nil, composerDraft: nil)
+    }
+
+    /// Orca moves composer text into draft and leaves the bare marker.
+    private static func isPromptLine(_ line: String) -> Bool {
+        let text = line.trimmingCharacters(in: .whitespaces)
+        return text.hasPrefix("› ") || text == "›"
     }
 
     private static func promptText(_ screen: ConsoleScreen, index: Int) -> String {

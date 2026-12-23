@@ -128,6 +128,76 @@ private func deliver(
         #expect(console.inputs == [.key(.down), .key(.down), .key(.down), .text("잠시 대기"), .key(.enter)])
     }
 
+    // MARK: "Ask" layout (2.1.356)
+
+    private static func ask(_ text: String, _ labels: [String], multiSelect: Bool = false) -> ChoiceQuestion {
+        ChoiceQuestion(text: text, header: nil, multiSelect: multiSelect, options: labels.map {
+            ChoiceOption(label: $0, description: nil, hasPreview: false)
+        })
+    }
+
+    private static let fields = ask("색인에 넣을 필드를 고르세요", ["제목", "본문", "태그"], multiSelect: true)
+    private static let order = ask("어느 쪽을 먼저 배포할까요?", ["서버 먼저", "동시에"])
+    private static let cadence = ask("색인을 얼마나 자주 다시 만들까요?", ["매일", "매주"])
+
+    /// A lone multi-select question has no confirmation screen, so its Submit row ends the dialog.
+    @Test func deliversALoneMultiSelectWithoutReview() async throws {
+        let prompt = PendingPrompt.choices(id: promptId, questions: [Self.fields])
+        let start = try screenFixture("ask-multiselect-focus0.txt")
+        func screen(focus: Int, checked: Bool) -> ConsoleScreen {
+            ConsoleScreen(lines: start.lines.map { line in
+                var line = line.replacingOccurrences(of: "❯", with: " ")
+                if checked { line = line.replacingOccurrences(of: "3. [ ]", with: "3. [✔]") }
+                let mark = focus == 4 ? "       Submit" : "    \(focus + 1). "
+                return line.hasPrefix(mark) ? "  ❯" + line.dropFirst(3) : line
+            }, faint: nil, composerDraft: nil)
+        }
+        let screens = [
+            screen(focus: 0, checked: false), screen(focus: 1, checked: false), screen(focus: 2, checked: false),
+            screen(focus: 2, checked: true), screen(focus: 3, checked: true), screen(focus: 4, checked: true),
+            try screenFixture("prompt-empty.txt"),
+        ]
+        let console = ScriptedConsole { screens[min($0, screens.count - 1)] }
+        let record = RecordedAnswer.choices([Self.fields.text: "태그"])
+        let outcome = await deliver(.choices([.options([2])]), console: console, sessions: [waitingSession(prompt: prompt)], record: record, prompt: prompt)
+        #expect(outcome == .delivered(record))
+        #expect(console.inputs == [.key(.down), .key(.down), .key(.space), .key(.down), .key(.down), .key(.enter)])
+    }
+
+    @Test func deliversSeveralAskQuestionsThroughReview() async throws {
+        let prompt = PendingPrompt.choices(id: promptId, questions: [Self.order, Self.cadence])
+        let console = ScriptedConsole(screens: try sequence([
+            "ask-two-questions-q1.txt", "ask-two-questions-q2.txt", "ask-review.txt", "prompt-empty.txt",
+        ]))
+        let record = RecordedAnswer.choices([Self.order.text: "서버 먼저", Self.cadence.text: "매일"])
+        let outcome = await deliver(.choices([.option(0), .option(0)]), console: console, sessions: [waitingSession(prompt: prompt)], record: record, prompt: prompt)
+        #expect(outcome == .delivered(record))
+        #expect(console.inputs == [.key(.enter), .key(.enter), .key(.enter)])
+    }
+
+    /// A frozen terminal must not hold the session's replies forever.
+    @Test func aCommandThatNeverReturnsIsGivenUp() async {
+        struct FrozenConsole: TerminalConsole {
+            let promptCheck = PromptCheck.beforeTyping
+            func handles(_ session: AgentSession) -> Bool { true }
+            func availability(of session: AgentSession) async -> ConsoleAvailability { .ready }
+            func readScreen(of session: AgentSession) async throws -> ConsoleScreen {
+                try await Task.sleep(for: .seconds(60))
+                throw CancellationError()
+            }
+            func send(_ input: ConsoleInput, to session: AgentSession) async throws {}
+        }
+        var limited = timing
+        limited.commandTimeout = .milliseconds(50)
+        let delivery = ReplyDelivery(
+            currentSessions: { [waitingSession()] }, consoles: ConsoleRegistry([FrozenConsole()]), answers: { _, _ in nil }, timing: limited
+        )
+        let started = ContinuousClock.now
+        let outcome = await delivery.deliver(.choices([.option(0)]), prompt: choicePrompt, session: waitingSession()) { _ in }
+        #expect(outcome == .notSent(.unreadableScreen))
+        #expect(ContinuousClock.now - started < .seconds(10))
+    }
+
     @Test func answeredMeanwhileSendsNothing() async throws {
         let console = ScriptedConsole(screens: try sequence(["choice-single-focus0.txt"]))
         let outcome = await deliver(.choices([.option(1)]), console: console, sessions: [waitingSession(status: .running)])

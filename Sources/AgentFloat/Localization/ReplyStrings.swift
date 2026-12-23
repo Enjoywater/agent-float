@@ -26,6 +26,7 @@ struct ReplyStrings: Sendable {
     let thisCouldBeInterpretedAsACommand: String
     let thisCouldTriggerFileCompletionSendIt: String
     let multilineRepliesCannotBeSentHere: String
+    let trailingBackslashAddsALineBreak: String
     let thisContainsUnsupportedControlCharacters: String
     let openInTerminal: String
     let openSettings: String
@@ -101,6 +102,7 @@ struct ReplyStrings: Sendable {
         case .commandLike: thisCouldBeInterpretedAsACommand
         case .mention: thisCouldTriggerFileCompletionSendIt
         case .multiline: multilineRepliesCannotBeSentHere
+        case .trailingBackslash: trailingBackslashAddsALineBreak
         case .controlCharacter: thisContainsUnsupportedControlCharacters
         case .tooLong: tooLong(ReplyText.pasteFoldLimit)
         }
@@ -142,6 +144,7 @@ struct ReplyStrings: Sendable {
         thisCouldBeInterpretedAsACommand: "명령으로 읽힐 수 있어 여기서 보낼 수 없어요",
         thisCouldTriggerFileCompletionSendIt: "파일 자동 완성으로 읽힐 수 있어 여기서 보낼 수 없어요",
         multilineRepliesCannotBeSentHere: "줄바꿈은 여기서 보낼 수 없어요",
+        trailingBackslashAddsALineBreak: "끝의 \\는 줄바꿈으로 읽혀 여기서 보낼 수 없어요",
         thisContainsUnsupportedControlCharacters: "보낼 수 없는 글자가 들어 있어요",
         openInTerminal: "터미널에서 열기",
         openSettings: "설정 열기",
@@ -200,6 +203,7 @@ struct ReplyStrings: Sendable {
         thisCouldBeInterpretedAsACommand: "This could be interpreted as a command. Send it in the terminal.",
         thisCouldTriggerFileCompletionSendIt: "This could trigger file completion. Send it in the terminal.",
         multilineRepliesCannotBeSentHere: "Multiline replies cannot be sent here.",
+        trailingBackslashAddsALineBreak: "A trailing \\ becomes a line break and cannot be sent here.",
         thisContainsUnsupportedControlCharacters: "This contains unsupported control characters.",
         openInTerminal: "Open in Terminal",
         openSettings: "Open Settings",

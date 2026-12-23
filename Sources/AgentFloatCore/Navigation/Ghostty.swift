@@ -126,6 +126,7 @@ public enum GhosttyScripts {
 
 public enum GhosttyMatcher {
     private static let claudeGlyphs: Set<Character> = ["◐", "◑", "✳"]
+    private static let defaultTitle = "Claude Code"
 
     /// Strip leading status glyphs and whitespace; stored session titles omit them.
     public static func strippedTitle(_ raw: String) -> String {
@@ -158,17 +159,21 @@ public enum GhosttyMatcher {
     }
 
     /// Sending requires a unique match to prevent typing into another tab; navigation may use a best match (v1.2 design §4.1).
+    /// A different title in the same folder is another session's tab, however alone it is there.
     public static func uniqueMatch(title: String?, cwd: String, in terminals: [GhosttyTerminal]) -> GhosttyTerminal? {
-        if let title, !title.isEmpty {
-            let candidates = terminals.filter { strippedTitle($0.title) == title }
-            if candidates.count == 1 { return candidates[0] }
-            if candidates.count > 1 {
-                let sameDirectory = candidates.filter { $0.cwd == cwd }
-                return sameDirectory.count == 1 ? sameDirectory[0] : nil
-            }
+        let candidates = titled(title, in: terminals)
+        // An untitled session shares its default title with every other new one, so its folder must match too.
+        if candidates.count == 1, title?.isEmpty == false { return candidates[0] }
+        let sameDirectory = candidates.filter { $0.cwd == cwd }
+        return sameDirectory.count == 1 ? sameDirectory[0] : nil
+    }
+
+    /// Tabs showing this session's title, or Claude Code's default one before the session has a title.
+    static func titled(_ title: String?, in terminals: [GhosttyTerminal]) -> [GhosttyTerminal] {
+        guard let title, !title.isEmpty else {
+            return terminals.filter { startsWithClaudeGlyph($0.title) && strippedTitle($0.title) == defaultTitle }
         }
-        let agentTabs = terminals.filter { $0.cwd == cwd && startsWithClaudeGlyph($0.title) }
-        return agentTabs.count == 1 ? agentTabs[0] : nil
+        return terminals.filter { strippedTitle($0.title) == title }
     }
 
     /// Normalize titles across Accessibility/AppleScript: progress glyphs vary and Korean Unicode forms may differ.

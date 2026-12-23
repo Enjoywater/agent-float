@@ -126,6 +126,14 @@ public enum ReadOnlyReason: Equatable, Sendable {
     case splitTab
     case previewQuestion
     case permissionPrompt
+
+    /// The user can remove these by arranging tabs or granting permission; the others last as long as the question.
+    public var canChangeWhileOpen: Bool {
+        switch self {
+        case .hiddenTab, .tabNotFound, .accessibilityNeeded, .ambiguousTab, .splitTab: true
+        case .unsupportedTerminal, .previewQuestion, .permissionPrompt: false
+        }
+    }
 }
 
 /// When composer emptiness can be established for text questions (R57, R78).

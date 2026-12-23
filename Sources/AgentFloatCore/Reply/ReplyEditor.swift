@@ -6,8 +6,11 @@ public enum PrimaryAction: Equatable, Sendable {
 
 /// Input-rejection reasons also drive the helper text below the field.
 public enum TextBlock: Equatable, Sendable {
-    /// Claude interprets leading /, !, and # as commands, shell execution, and notes.
+    /// Claude interprets leading /, !, and # as commands, shell execution, and notes; a leading ? opens help
+    /// (Claude for "?" alone, Codex for any text).
     case commandLike
+    /// Claude turns Enter after a trailing backslash into a line break, leaving the text unsent.
+    case trailingBackslash
     /// An @ opens file completion, making Enter select a suggestion rather than submit text (measurement 10).
     case mention
     case multiline
@@ -26,8 +29,9 @@ public enum ReplyText {
         if text.unicodeScalars.contains(where: { $0.value < 0x20 || $0.value == 0x7F }) { return .controlCharacter }
         // Trim surrounding whitespace before sending.
         if text.trimmingCharacters(in: .whitespaces).utf16.count > pasteFoldLimit { return .tooLong }
+        if text.trimmingCharacters(in: .whitespaces).hasSuffix("\\") { return .trailingBackslash }
         guard inPrompt else { return nil }
-        if let first = text.first(where: { !$0.isWhitespace }), "/!#".contains(first) { return .commandLike }
+        if let first = text.first(where: { !$0.isWhitespace }), "/!#?".contains(first) { return .commandLike }
         if text.contains("@") { return .mention }
         return nil
     }

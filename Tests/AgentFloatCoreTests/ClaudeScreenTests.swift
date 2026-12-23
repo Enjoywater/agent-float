@@ -140,6 +140,93 @@ let expiryQuestion = ChoiceQuestion(
         #expect(!ClaudeScreen.matches(try dialog("choice-single-focus0.txt"), question: other))
     }
 
+    // MARK: "Ask" layout (2.1.356)
+
+    @Test func askDialogIsRead() throws {
+        let read = try dialog("ask-single-focus0.txt")
+        #expect(read.rows.map(\.kind) == [.option, .option, .option, .other])
+        #expect(read.focusedIndex == 0)
+        #expect(read.otherDraft == "")
+        #expect(ClaudeScreen.matches(read, question: expiryQuestion))
+        #expect(try dialog("ask-other-focused-empty.txt").focusedIndex == 3)
+        #expect(try dialog("ask-other-focused-empty.txt").otherDraft == "")
+        #expect(try dialog("ask-other-typed.txt").otherDraft == "잠시 대기")
+    }
+
+    /// Orca omits blank lines, so the key hints directly follow the answer.
+    @Test(arguments: [true, false]) func wrappedAnswerIsReadWhole(keepsBlankLines: Bool) throws {
+        let lines = try screenFixture("ask-other-wrapped.txt").lines.filter { keepsBlankLines || !$0.isEmpty }
+        guard case let .choiceDialog(read) = ClaudeScreen.interpret(ConsoleScreen(lines: lines, faint: nil, composerDraft: nil)) else {
+            Issue.record("질문 창으로 읽혀야 함")
+            return
+        }
+        let answer = "잠시 대기 그리고 이 글은 터미널 한 줄보다 길어서 두 번째 줄로 넘어가는 직접 쓰기 답입니다 그래서 화면에서 이어 읽어야 합니다"
+        #expect(ClaudeScreen.sameText(read.otherDraft, answer))
+        #expect(ClaudeScreen.matches(read, question: expiryQuestion))
+    }
+
+    @Test func wrappedAnswerIsReadWholeInTheOlderLayout() throws {
+        let lines = try screenFixture("choice-other-typed.txt").lines.flatMap {
+            $0 == "❯ 4. 잠시 대기" ? ["❯ 4. 잠시 대기한 뒤에", "     다시 시도"] : [$0]
+        }
+        guard case let .choiceDialog(read) = ClaudeScreen.interpret(ConsoleScreen(lines: lines, faint: nil, composerDraft: nil)) else {
+            Issue.record("질문 창으로 읽혀야 함")
+            return
+        }
+        #expect(read.otherDraft == "잠시 대기한 뒤에 다시 시도")
+    }
+
+    @Test func askMultiSelectRowsAreRead() throws {
+        let read = try dialog("ask-multiselect-submit-row.txt")
+        #expect(read.rows.map(\.kind) == [.option, .option, .option, .other, .submit])
+        #expect(read.rows.map(\.isChecked) == [false, false, true, false, false])
+        #expect(read.rows.prefix(3).map(\.label) == ["제목", "본문", "태그"])
+        #expect(read.focusedIndex == 4)
+        #expect(read.submitsWithoutReview)
+        let next = try dialog("ask-multiselect-next-row.txt")
+        #expect(next.rows.last == ChoiceRow(label: "Next", isFocused: true, isChecked: false, kind: .submit))
+        #expect(!next.submitsWithoutReview)
+    }
+
+    /// Descriptions are indented further than action rows; one-word texts must not become a second Submit.
+    @Test(arguments: ["Submit", "Next"]) func descriptionsAreNotActionRows(word: String) throws {
+        for (name, description) in [
+            ("ask-multiselect-focus0.txt", "문서 본문 필드"), ("ask-single-focus0.txt", "바꾼 코드를 되돌림"),
+            ("choice-multiselect-checked.txt", "문서 본문 필드"), ("choice-single-focus0.txt", "바꾼 코드를 되돌림"),
+        ] {
+            let original = try dialog(name)
+            let lines = try screenFixture(name).lines.map { $0.replacingOccurrences(of: description, with: word) }
+            guard case let .choiceDialog(read) = ClaudeScreen.interpret(ConsoleScreen(lines: lines, faint: nil, composerDraft: nil)) else {
+                Issue.record("\(name) 이 질문 창으로 읽혀야 함")
+                continue
+            }
+            #expect(read.rows == original.rows, "\(name)")
+        }
+    }
+
+    @Test func askTabsAndReviewAreRead() throws {
+        #expect(try dialog("ask-two-questions-q1.txt").questionText == "어느 쪽을 먼저 배포할까요?")
+        #expect(try dialog("ask-two-questions-q2.txt").questionText == "색인을 얼마나 자주 다시 만들까요?")
+        #expect(ClaudeScreen.interpret(try screenFixture("ask-review.txt")) == .review(focusedOnSubmit: true))
+        #expect(ClaudeScreen.interpret(try screenFixture("ask-review-cancel.txt")) == .review(focusedOnSubmit: false))
+    }
+
+    /// A renamed session draws its name on a second rule below the dialog.
+    @Test func askDialogOfARenamedSessionIsRead() throws {
+        let read = try dialog("ask-renamed-session.txt")
+        #expect(read.rows.map(\.label) == ["서버 먼저", "동시에", "Type something else"])
+        #expect(read.otherDraft == "")
+    }
+
+    @Test func askWrappedQuestionIsRead() throws {
+        #expect(try dialog("ask-wrapped.txt").questionText == "동기화가 세 번 실패하면 사용자에게 어떤 안내를 보여 주고 다음 재시도까지 얼마나 기다릴까요?")
+    }
+
+    @Test func replyTextStartingWithAskIsNotADialog() {
+        let lines = ["⏺ 정리:", "  Ask · 담당자에게 물어보기", "  1. 첫째", "  2. 둘째"]
+        #expect(ClaudeScreen.interpret(ConsoleScreen(lines: lines, faint: nil, composerDraft: nil)) == .unrecognized)
+    }
+
     // MARK: Faint styling
 
     @Test func faintRangesAreTracked() {

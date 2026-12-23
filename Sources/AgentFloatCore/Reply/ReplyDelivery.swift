@@ -24,17 +24,22 @@ public struct DeliveryTiming: Sendable {
     public var stepTimeout: Duration
     public var pollInterval: Duration
     public var recordTimeout: Duration
+    /// One terminal command. A frozen terminal would otherwise block this session's replies until the app restarts;
+    /// match navigation, which allows time to answer a first Automation prompt (R23).
+    public var commandTimeout: Duration
     public var maxMoves: Int
 
     public init(
         stepTimeout: Duration = .milliseconds(1500),
         pollInterval: Duration = .milliseconds(100),
         recordTimeout: Duration = .seconds(5),
+        commandTimeout: Duration = .seconds(30),
         maxMoves: Int = 60
     ) {
         self.stepTimeout = stepTimeout
         self.pollInterval = pollInterval
         self.recordTimeout = recordTimeout
+        self.commandTimeout = commandTimeout
         self.maxMoves = maxMoves
     }
 
@@ -76,11 +81,14 @@ public struct ReplyDelivery: Sendable {
 
         // G2: Screen
         onStage(.screen)
-        if case let .readOnly(reason) = await consoles.availability(of: current) { return .notSent(.readOnly(reason)) }
+        guard let availability = try? await withTimeout(timing.commandTimeout, { [consoles] in await consoles.availability(of: current) }) else {
+            return .notSent(.unreadableScreen)
+        }
+        if case let .readOnly(reason) = availability { return .notSent(.readOnly(reason)) }
         guard let console = consoles.console(for: current) else { return .notSent(.unreadableScreen) }
         let first: ConsoleScreen
         do {
-            first = try await console.readScreen(of: current)
+            first = try await withTimeout(timing.commandTimeout) { try await console.readScreen(of: current) }
         } catch {
             return .notSent(.unreadableScreen)
         }
@@ -110,7 +118,7 @@ public struct ReplyDelivery: Sendable {
             case let .send(input):
                 guard sent < timing.maxMoves else { return .stopped(stage: "Input move limit reached") }
                 do {
-                    try await console.send(input, to: current)
+                    try await withTimeout(timing.commandTimeout) { try await console.send(input, to: current) }
                 } catch {
                     return .stopped(stage: "Input could not be sent")
                 }
@@ -140,7 +148,7 @@ public struct ReplyDelivery: Sendable {
         var readFailed = false
         while ContinuousClock.now < deadline {
             try? await Task.sleep(for: timing.pollInterval)
-            guard let screen = try? await console.readScreen(of: session) else {
+            guard let screen = try? await withTimeout(timing.commandTimeout, { try await console.readScreen(of: session) }) else {
                 readFailed = true
                 continue
             }

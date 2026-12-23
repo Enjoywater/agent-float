@@ -1,0 +1,14 @@
+⏺ 이전 답변을 정리했습니다.
+
+✻ Brewed for 3s
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask  배포 순서 ✔   색인 주기 ✔   Submit
+
+  배포 순서:  동시에
+  색인 주기:  매일
+
+    1. Submit answers
+  ❯ 2. Cancel
+
+  ↑/↓ to navigate · ←/→ to switch · enter to select · esc to cancel

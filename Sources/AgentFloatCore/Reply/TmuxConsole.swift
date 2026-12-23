@@ -24,8 +24,15 @@ public struct TmuxConsole: TerminalConsole {
 
     public func readScreen(of session: AgentSession) async throws -> ConsoleScreen {
         guard let target = target(of: session) else { throw NavigationError.terminalNotFound }
-        let output = try await runner.run(target.executable, ["-S", target.socket, "capture-pane", "-p", "-e", "-t", target.pane])
-        return ConsoleScreen.ansi(output)
+        // In copy mode capture-pane still shows the live screen, but keys would go to copy mode; refuse to read it.
+        let output = try await runner.run(target.executable, [
+            "-S", target.socket, "display-message", "-p", "-t", target.pane, "#{pane_in_mode}",
+            ";", "capture-pane", "-p", "-e", "-t", target.pane,
+        ])
+        guard let end = output.firstIndex(of: "\n"), output[..<end] == "0" else {
+            throw NavigationError.commandFailed("tmux pane is in copy mode")
+        }
+        return ConsoleScreen.ansi(String(output[output.index(after: end)...]))
     }
 
     public func send(_ input: ConsoleInput, to session: AgentSession) async throws {

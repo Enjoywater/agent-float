@@ -254,8 +254,10 @@ public enum ReplyDriver {
         }
         guard let focus = dialog.focusedIndex else { return .stuck("Focus could not be found") }
         let question = questions[index]
-        // Single-question single-select Enter submits directly; other dialogs submit from confirmation (measurement 6).
-        let submitsNow = codex ? index == questions.count - 1 : questions.count == 1 && !question.multiSelect
+        // A lone question submits directly, except multi-select in the older layout; the rest submit from confirmation (measurement 6).
+        let submitsNow = codex
+            ? index == questions.count - 1
+            : questions.count == 1 && (!question.multiSelect || dialog.submitsWithoutReview)
         let optionRows = dialog.rows.indices.filter { dialog.rows[$0].kind == .option }
 
         switch answers[index] {
@@ -289,7 +291,7 @@ public enum ReplyDriver {
             }
             guard let submit = dialog.rows.firstIndex(where: { $0.kind == .submit }) else { return .stuck("Submit row is missing") }
             if focus != submit { return step(from: focus, to: submit) }
-            return pressEnter(submits: false, progress: &progress)
+            return pressEnter(submits: submitsNow, progress: &progress)
         }
     }
 

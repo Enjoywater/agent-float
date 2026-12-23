@@ -173,6 +173,10 @@ import Testing
     }
 
     @Test func multilineAndControlAreBlocked() {
+        #expect(ReplyText.block("? 이게 맞나요", inPrompt: true) == .commandLike)
+        #expect(ReplyText.block("? 이게 맞나요", inPrompt: false) == nil)
+        #expect(ReplyText.block("경로는 C:\\ ", inPrompt: true) == .trailingBackslash)
+        #expect(ReplyText.block("경로는 C:\\", inPrompt: false) == .trailingBackslash)
         #expect(ReplyText.block("a\nb", inPrompt: true) == .multiline)
         #expect(ReplyText.block("a\nb", inPrompt: false) == .multiline)
         #expect(ReplyText.block("a\u{1b}b", inPrompt: false) == .controlCharacter)
