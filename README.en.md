@@ -94,16 +94,16 @@ The collapsed pill shows counts in **waiting → running → done** order.
   <tr>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-ask-dark.gif?v=20261223">
-        <img src="docs/media/en/state-ask-light.gif?v=20261223" height="128" alt="Orange dot and ASK">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-ask-dark.gif?v=20261223-2">
+        <img src="docs/media/en/state-ask-light.gif?v=20261223-2" height="128" alt="Orange dot and ASK">
       </picture>
       <br><b>Orange · Awaiting You</b>
       <br><sub>Waiting for approval, a question dialog, or an answer to a question in the last reply</sub>
     </td>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-running-dark.gif?v=20261223">
-        <img src="docs/media/en/state-running-light.gif?v=20261223" height="128" alt="Blue dot">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-running-dark.gif?v=20261223-2">
+        <img src="docs/media/en/state-running-light.gif?v=20261223-2" height="128" alt="Blue dot">
       </picture>
       <br><b>Blue · Running</b>
       <br><sub>Working, or expected to resume through <code>/loop</code>, a scheduled wakeup, or a background job</sub>
@@ -112,16 +112,16 @@ The collapsed pill shows counts in **waiting → running → done** order.
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-new-dark.gif?v=20261223">
-        <img src="docs/media/en/state-new-light.gif?v=20261223" height="128" alt="A session finishes and shows NEW">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-new-dark.gif?v=20261223-2">
+        <img src="docs/media/en/state-new-light.gif?v=20261223-2" height="128" alt="A session finishes and shows NEW">
       </picture>
       <br><b>Green · Done</b>
       <br><sub>The turn ended and accepts further input; this does not guarantee the task succeeded</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-unknown-dark.gif?v=20261223">
-        <img src="docs/media/en/state-unknown-light.gif?v=20261223" height="128" alt="Gray dot">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-unknown-dark.gif?v=20261223-2">
+        <img src="docs/media/en/state-unknown-light.gif?v=20261223-2" height="128" alt="Gray dot">
       </picture>
       <br><b>Gray · Unknown</b>
       <br><sub>An unknown status value or a session that has not responded for a while</sub>
@@ -159,16 +159,16 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/reply-choice-dark.gif?v=20261223">
-    <img src="docs/media/en/reply-choice-light.gif?v=20261223" width="400" alt="Choose an answer, send it, and verify each stage before the simulated success result">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/reply-choice-dark.gif?v=20261223-2">
+    <img src="docs/media/en/reply-choice-light.gif?v=20261223-2" width="400" alt="Choose an answer, send it, and verify each stage before the simulated success result">
   </picture>
 </p>
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/en/reply-multi.gif?v=20261223" width="260" alt="Answer two questions in sequence and send from the review screen"><br><b>Multiple Questions</b><br><sub>Answer in order, then review and send together</sub></td>
-    <td align="center" width="33%"><img src="docs/media/en/reply-body.gif?v=20261223" width="260" alt="Write a reply to a question in the final message"><br><b>Questions in the Last Reply</b><br><sub>Read the last message and write your answer</sub></td>
-    <td align="center" width="33%"><img src="docs/media/en/reply-permission.gif?v=20261223" width="260" alt="Read approval details"><br><b>Approval Requests</b><br><sub>Details only; approve in the terminal</sub></td>
+    <td align="center" width="33%"><img src="docs/media/en/reply-multi.gif?v=20261223-2" width="260" alt="Answer two questions in sequence and send from the review screen"><br><b>Multiple Questions</b><br><sub>Answer in order, then review and send together</sub></td>
+    <td align="center" width="33%"><img src="docs/media/en/reply-body.gif?v=20261223-2" width="260" alt="Write a reply to a question in the final message"><br><b>Questions in the Last Reply</b><br><sub>Read the last message and write your answer</sub></td>
+    <td align="center" width="33%"><img src="docs/media/en/reply-permission.gif?v=20261223-2" width="260" alt="Read approval details"><br><b>Approval Requests</b><br><sub>Details only; approve in the terminal</sub></td>
   </tr>
 </table>
 
@@ -183,8 +183,8 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/en/guard-draft.gif?v=20261223" width="320" alt="An existing terminal draft blocks delivery"><br><b>Stop When There Is an Existing Draft</b></td>
-    <td align="center" width="50%"><img src="docs/media/en/guard-mismatch.gif?v=20261223" width="320" alt="A mismatched recorded answer leaves FAIL on the pill"><br><b>Keep <code>FAIL</code> When the Record Differs</b></td>
+    <td align="center" width="50%"><img src="docs/media/en/guard-draft.gif?v=20261223-2" width="320" alt="An existing terminal draft blocks delivery"><br><b>Stop When There Is an Existing Draft</b></td>
+    <td align="center" width="50%"><img src="docs/media/en/guard-mismatch.gif?v=20261223-2" width="320" alt="A mismatched recorded answer leaves FAIL on the pill"><br><b>Keep <code>FAIL</code> When the Record Differs</b></td>
   </tr>
 </table>
 
@@ -207,11 +207,11 @@ Choose `Reply View` in the menu.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/en/reply-choice-light.gif?v=20261223" width="300" alt="The panel switches to a reply view"><br><b>Switch Panel</b> (default)<br><sub>The panel becomes the selected session's reply view</sub></td>
-    <td align="center" width="50%"><img src="docs/media/en/placement-inline.gif?v=20261223" width="300" alt="The selected row expands in place"><br><b>Expand in Row</b><br><sub>The selected row expands in place</sub></td>
+    <td align="center" width="50%"><img src="docs/media/en/reply-choice-light.gif?v=20261223-2" width="300" alt="The panel switches to a reply view"><br><b>Switch Panel</b> (default)<br><sub>The panel becomes the selected session's reply view</sub></td>
+    <td align="center" width="50%"><img src="docs/media/en/placement-inline.gif?v=20261223-2" width="300" alt="The selected row expands in place"><br><b>Expand in Row</b><br><sub>The selected row expands in place</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/media/en/placement-card.gif?v=20261223" width="600" alt="A reply card opens next to the list"><br><b>Side Card</b><br><sub>Keep the list and open an adjacent reply card</sub></td>
+    <td align="center" colspan="2"><img src="docs/media/en/placement-card.gif?v=20261223-2" width="600" alt="A reply card opens next to the list"><br><b>Side Card</b><br><sub>Keep the list and open an adjacent reply card</sub></td>
   </tr>
 </table>
 

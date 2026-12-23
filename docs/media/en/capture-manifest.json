@@ -3,8 +3,6 @@
   "language": "en",
   "method": "continuous recording of the native app's windows",
   "content": "Native Agent Float UI with fictional sessions, simulated delivery results, and a synthetic backdrop",
-  "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
-  "source_working_tree_modified": true,
   "macos": "26.4.1",
   "display": "MacBook built-in display",
   "backing_scale": 2,
@@ -23,7 +21,9 @@
       "frames": 104,
       "duration_seconds": 6.94,
       "bytes": 308782,
-      "sha256": "7a076a473c5716a07028272bb0e272bef60ed10c752cd1d2a3fe081a51ad66ed"
+      "sha256": "7a076a473c5716a07028272bb0e272bef60ed10c752cd1d2a3fe081a51ad66ed",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "reply-choice-light.gif",
@@ -38,8 +38,10 @@
       "fps": 15,
       "frames": 152,
       "duration_seconds": 10.14,
-      "bytes": 735025,
-      "sha256": "9fdc155ce2eb12aaed3a0c521561f357531135fba33df169699f521eb6e02d6d"
+      "bytes": 727264,
+      "sha256": "ca1c4c520e093a92940f548ad1c09f3f813e5ee778aeff36ee868ca59e830c93",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "hero-dark.gif",
@@ -55,7 +57,9 @@
       "frames": 104,
       "duration_seconds": 6.94,
       "bytes": 387380,
-      "sha256": "43d44daabbeab2fcc9d320060e4b1c23572d65e150471429ac29bfdf7e6c2018"
+      "sha256": "43d44daabbeab2fcc9d320060e4b1c23572d65e150471429ac29bfdf7e6c2018",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "reply-choice-dark.gif",
@@ -70,8 +74,10 @@
       "fps": 15,
       "frames": 152,
       "duration_seconds": 10.14,
-      "bytes": 880459,
-      "sha256": "e44f9eaafcfc9a0b094100ad01feb5aa42b64160296ed794d1002d6bf81facb9"
+      "bytes": 883034,
+      "sha256": "6e06ce6fff5d7d35879c8bb4721998cec9219aac99c9346486760cdddb9e866a",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "reply-multi.gif",
@@ -86,8 +92,10 @@
       "fps": 15,
       "frames": 230,
       "duration_seconds": 15.34,
-      "bytes": 969334,
-      "sha256": "43afd424c3f2a97af68af77d4a0c9d26f8c73b495734c5ba5e1e551890b347db"
+      "bytes": 1016749,
+      "sha256": "dd4112aaefeb7545b60a2cce3783707fb1d3fba1be98cc05947952a1ffc7ef8d",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "reply-body.gif",
@@ -102,8 +110,10 @@
       "fps": 15,
       "frames": 188,
       "duration_seconds": 12.54,
-      "bytes": 844990,
-      "sha256": "b86cc695d335f6f221a3b7d47a941c7422fe236ed9b9891ccd66452253e1578e"
+      "bytes": 848452,
+      "sha256": "7931b61c3d435d5501b871d94589c36670bd096e8660627d040393627a71437a",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "reply-permission.gif",
@@ -118,8 +128,10 @@
       "fps": 15,
       "frames": 116,
       "duration_seconds": 7.74,
-      "bytes": 497566,
-      "sha256": "881d4b11cceadef02376bb7b7850adc056647721e6e00ea01b1b373774d15ccd"
+      "bytes": 525821,
+      "sha256": "d7701a6b70dd1dea273ef57ccdd9319525f209f14a2729fc74c29277e0be6230",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "guard-draft.gif",
@@ -134,8 +146,10 @@
       "fps": 15,
       "frames": 140,
       "duration_seconds": 9.34,
-      "bytes": 650458,
-      "sha256": "cbe66a5e99ce9a1741abf8fcd52f92d2335717c7a381eaa1f6e03d78f1328a53"
+      "bytes": 665277,
+      "sha256": "53dff8146f57a7a8bc030749ab5ca42ff968623d2e2ee67b4fc19dcad3791755",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "guard-mismatch.gif",
@@ -150,8 +164,10 @@
       "fps": 15,
       "frames": 167,
       "duration_seconds": 11.14,
-      "bytes": 661296,
-      "sha256": "e61f8a78143f6bf32a116b53b5caabf5e876b02281abc91e94cb6e20d9bb569d"
+      "bytes": 692094,
+      "sha256": "07c0b210481e865c04bc58624d6c129e5fab90d1e5c9a6140b0e10e9d3aebaf8",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "placement-inline.gif",
@@ -162,12 +178,14 @@
       "result": "delivered",
       "board": false,
       "width": 480,
-      "height": 982,
+      "height": 900,
       "fps": 15,
       "frames": 152,
       "duration_seconds": 10.14,
-      "bytes": 828605,
-      "sha256": "785b6fff8e401878f6b22c0c8e5342dcd025e1d4b8cd92d3c90f27c9f758adb5"
+      "bytes": 817223,
+      "sha256": "1e55186677575a5d72fd25d1395ba1921640f37d81c091408547defcbbfac003",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "placement-card.gif",
@@ -182,8 +200,10 @@
       "fps": 15,
       "frames": 152,
       "duration_seconds": 10.14,
-      "bytes": 520461,
-      "sha256": "185f293898a178cfd06da623ec0312c8f92d30fcbaba40ec1e192d5a61e0321c"
+      "bytes": 544262,
+      "sha256": "0b1e1340417266d5012a1f098a7e2ba2f5a179263dfc219dfc9ec4dea8840ee4",
+      "source_commit": "77368bc0050697d30faa3e8805415fbf635ee0f2",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-ask-light.gif",
@@ -198,8 +218,10 @@
       "fps": 15,
       "frames": 78,
       "duration_seconds": 5.2,
-      "bytes": 55345,
-      "sha256": "11fe5659addd814a8e5dd8c31a50ddefec886ab0c07a0dbfce2395c6246f47b8"
+      "bytes": 55652,
+      "sha256": "f2328f8831a185559d5abf4fc8078b726ae66f469163780135bfca5c47ee193d",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-ask-dark.gif",
@@ -214,8 +236,10 @@
       "fps": 15,
       "frames": 78,
       "duration_seconds": 5.2,
-      "bytes": 74801,
-      "sha256": "7910586119bd79a5f2572b997457b665535750ad9aed639f06b13fbc3e76f083"
+      "bytes": 74236,
+      "sha256": "e8f27560e1295b904ee04978686f0d8ba4a444ffff52abe03381226faca8f51d",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-running-light.gif",
@@ -230,8 +254,10 @@
       "fps": 15,
       "frames": 39,
       "duration_seconds": 2.6,
-      "bytes": 5137,
-      "sha256": "7ca5617559028bc8429ef5a59242dfa7ed6ae8c8402c8c26b7a26f9e1bd7a1fd"
+      "bytes": 4493,
+      "sha256": "aa8780b0466eeb052a3066670c4be39ee6ddb347fa1491f4880ce0c0bd09a491",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-running-dark.gif",
@@ -246,8 +272,10 @@
       "fps": 15,
       "frames": 39,
       "duration_seconds": 2.6,
-      "bytes": 4995,
-      "sha256": "7aa913731feaa5cee0a0fb42ca90b062751451018dd37dc10c73df235aeb97a0"
+      "bytes": 4816,
+      "sha256": "507fd6137e1bb3188b092b5e1ae4aa8480c1d2f9f903dd8ff18fe345d7b27375",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-new-light.gif",
@@ -262,8 +290,10 @@
       "fps": 15,
       "frames": 78,
       "duration_seconds": 5.2,
-      "bytes": 48764,
-      "sha256": "ce161ca4f0099630a63633adb6bb0cae777821549f2042ee5e1007f4c34d4425"
+      "bytes": 47629,
+      "sha256": "7c26a1e8e5ffd9eeeb1cca5a386612650c90a3dd53c28a9f4605c5f9f08c67b2",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-new-dark.gif",
@@ -278,8 +308,10 @@
       "fps": 15,
       "frames": 78,
       "duration_seconds": 5.2,
-      "bytes": 65164,
-      "sha256": "a10dca720cf61dde30a402c4947a7e7cde9dc52540d0609ea699a562a28dae5b"
+      "bytes": 63544,
+      "sha256": "3a89ab00d88288bf759116c712b2fa5895985d7095383b9f7759dfc3022e4e40",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-unknown-light.gif",
@@ -294,8 +326,10 @@
       "fps": 15,
       "frames": 39,
       "duration_seconds": 2.6,
-      "bytes": 4762,
-      "sha256": "20107d32bb05d892a5cf81b86fe6269f41f9b75066628cd7f277f0fe2ff1118b"
+      "bytes": 4433,
+      "sha256": "45406ccae77acfe63d398d3445ced8278922e95cec075cb88ca834fa80993e94",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "state-unknown-dark.gif",
@@ -310,8 +344,10 @@
       "fps": 15,
       "frames": 39,
       "duration_seconds": 2.6,
-      "bytes": 4934,
-      "sha256": "e22f22cff3ecc496ab4fb3d13a3b06bfb812056cbaadd783f4ce8c802cbf586a"
+      "bytes": 4764,
+      "sha256": "501760cc746bed0af61c47b796059606ff4ee5338e235a6d4470b2e759395df8",
+      "source_commit": "ff99de870ff1632214402456f1138d8b3f580ef9",
+      "source_working_tree_modified": false
     },
     {
       "file": "bg-light.gif",
@@ -327,7 +363,9 @@
       "frames": 78,
       "duration_seconds": 5.2,
       "bytes": 94905,
-      "sha256": "3e6c35a84dc7ac243f0929abaa882f0d89c3ddca0a0d5f5496fa423b28c5d73a"
+      "sha256": "3e6c35a84dc7ac243f0929abaa882f0d89c3ddca0a0d5f5496fa423b28c5d73a",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "bg-dark.gif",
@@ -343,7 +381,9 @@
       "frames": 78,
       "duration_seconds": 5.2,
       "bytes": 112410,
-      "sha256": "c274295728f757753d4a2d513b11e8b6b6b4260cd4188bd1e4d6e30d905309df"
+      "sha256": "c274295728f757753d4a2d513b11e8b6b6b4260cd4188bd1e4d6e30d905309df",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "bg-doc.gif",
@@ -359,7 +399,9 @@
       "frames": 78,
       "duration_seconds": 5.2,
       "bytes": 120871,
-      "sha256": "5958e6d3f1001378ada8ad06b36119be0aa7a5d35248403856e462791c36fdd4"
+      "sha256": "5958e6d3f1001378ada8ad06b36119be0aa7a5d35248403856e462791c36fdd4",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "bg-sonoma.gif",
@@ -375,7 +417,9 @@
       "frames": 78,
       "duration_seconds": 5.2,
       "bytes": 123045,
-      "sha256": "200b81f6840b2098bbba16c84adcc745d22bf4dbb464e2e3317e37271a649104"
+      "sha256": "200b81f6840b2098bbba16c84adcc745d22bf4dbb464e2e3317e37271a649104",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "bg-code.gif",
@@ -391,7 +435,9 @@
       "frames": 78,
       "duration_seconds": 5.2,
       "bytes": 150437,
-      "sha256": "9dcce18a3a0d663a59cd3d2846614c40e43ad39ff0ebcf8bf181b58e4f9b676e"
+      "sha256": "9dcce18a3a0d663a59cd3d2846614c40e43ad39ff0ebcf8bf181b58e4f9b676e",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "bg-vivid.gif",
@@ -407,7 +453,9 @@
       "frames": 78,
       "duration_seconds": 5.2,
       "bytes": 165352,
-      "sha256": "bf955ce5c84c8e57e09630854222763a884d0fa4e6d30bf7555a13941cb46bf1"
+      "sha256": "bf955ce5c84c8e57e09630854222763a884d0fa4e6d30bf7555a13941cb46bf1",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "board-light.gif",
@@ -423,7 +471,9 @@
       "frames": 104,
       "duration_seconds": 6.94,
       "bytes": 506498,
-      "sha256": "b0db63ca1024b72ed3f5e0de8c20fc9bbdde5f2af652bbbde13c8c78fb969297"
+      "sha256": "b0db63ca1024b72ed3f5e0de8c20fc9bbdde5f2af652bbbde13c8c78fb969297",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     },
     {
       "file": "board-dark.gif",
@@ -439,7 +489,9 @@
       "frames": 104,
       "duration_seconds": 6.94,
       "bytes": 656768,
-      "sha256": "3c43db5da7f462b2ae7b84ba374336b66d4c452132a5dc44a081c5b366c8e57f"
+      "sha256": "3c43db5da7f462b2ae7b84ba374336b66d4c452132a5dc44a081c5b366c8e57f",
+      "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+      "source_working_tree_modified": true
     }
   ]
 }

@@ -94,16 +94,16 @@ Claude 세션 제목은 `/rename`으로 붙인 이름, 대화의 AI 제목, 세�
   <tr>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-ask-dark.gif?v=20261223">
-        <img src="docs/media/state-ask-light.gif?v=20261223" height="128" alt="주황 점과 ASK">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-ask-dark.gif?v=20261223-2">
+        <img src="docs/media/state-ask-light.gif?v=20261223-2" height="128" alt="주황 점과 ASK">
       </picture>
       <br><b>주황 · 내 응답 대기</b>
       <br><sub>권한 승인·질문 도구, 또는 답변이 질문으로 끝난 채 멈춘 세션</sub>
     </td>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-running-dark.gif?v=20261223">
-        <img src="docs/media/state-running-light.gif?v=20261223" height="128" alt="파랑 점">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-running-dark.gif?v=20261223-2">
+        <img src="docs/media/state-running-light.gif?v=20261223-2" height="128" alt="파랑 점">
       </picture>
       <br><b>파랑 · 진행 중</b>
       <br><sub>일하는 중이거나, <code>/loop</code>·예약 깨우기·백그라운드 작업처럼 스스로 다시 이어질 세션</sub>
@@ -112,16 +112,16 @@ Claude 세션 제목은 `/rename`으로 붙인 이름, 대화의 AI 제목, 세�
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-new-dark.gif?v=20261223">
-        <img src="docs/media/state-new-light.gif?v=20261223" height="128" alt="진행에서 완료로 바뀌며 NEW">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-new-dark.gif?v=20261223-2">
+        <img src="docs/media/state-new-light.gif?v=20261223-2" height="128" alt="진행에서 완료로 바뀌며 NEW">
       </picture>
       <br><b>초록 · 완료</b>
       <br><sub>턴이 끝나고 다음 입력을 받을 수 있는 세션. 작업 성공을 보장하지는 않음</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-unknown-dark.gif?v=20261223">
-        <img src="docs/media/state-unknown-light.gif?v=20261223" height="128" alt="회색 점">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-unknown-dark.gif?v=20261223-2">
+        <img src="docs/media/state-unknown-light.gif?v=20261223-2" height="128" alt="회색 점">
       </picture>
       <br><b>회색 · 상태 확인 불가</b>
       <br><sub>모르는 상태 값이거나 오래 응답이 없는 세션</sub>
@@ -159,16 +159,16 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/reply-choice-dark.gif?v=20261223">
-    <img src="docs/media/reply-choice-light.gif?v=20261223" width="400" alt="선택지를 고르고 보내면 단계별로 확인한 뒤 보냈어요가 뜨는 모습">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/reply-choice-dark.gif?v=20261223-2">
+    <img src="docs/media/reply-choice-light.gif?v=20261223-2" width="400" alt="선택지를 고르고 보내면 단계별로 확인한 뒤 보냈어요가 뜨는 모습">
   </picture>
 </p>
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/reply-multi.gif?v=20261223" width="260" alt="질문 두 개에 차례로 답하고 확인 화면에서 보내기"><br><b>질문 여러 개</b><br><sub>차례로 고른 뒤 한 번에 확인하고 보냄</sub></td>
-    <td align="center" width="33%"><img src="docs/media/reply-body.gif?v=20261223" width="260" alt="답변 끝의 질문에 직접 써서 보내기"><br><b>답변 끝의 질문</b><br><sub>마지막 답변을 보며 직접 써서 보냄</sub></td>
-    <td align="center" width="33%"><img src="docs/media/reply-permission.gif?v=20261223" width="260" alt="승인 대기의 내용 보기"><br><b>승인 대기</b><br><sub>내용만 보여 줌. 승인은 터미널에서</sub></td>
+    <td align="center" width="33%"><img src="docs/media/reply-multi.gif?v=20261223-2" width="260" alt="질문 두 개에 차례로 답하고 확인 화면에서 보내기"><br><b>질문 여러 개</b><br><sub>차례로 고른 뒤 한 번에 확인하고 보냄</sub></td>
+    <td align="center" width="33%"><img src="docs/media/reply-body.gif?v=20261223-2" width="260" alt="답변 끝의 질문에 직접 써서 보내기"><br><b>답변 끝의 질문</b><br><sub>마지막 답변을 보며 직접 써서 보냄</sub></td>
+    <td align="center" width="33%"><img src="docs/media/reply-permission.gif?v=20261223-2" width="260" alt="승인 대기의 내용 보기"><br><b>승인 대기</b><br><sub>내용만 보여 줌. 승인은 터미널에서</sub></td>
   </tr>
 </table>
 
@@ -183,8 +183,8 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/guard-draft.gif?v=20261223" width="320" alt="터미널 입력 칸에 쓰던 글이 있어 보내지 않음"><br><b>터미널에 쓰던 글이 있으면 멈춤</b></td>
-    <td align="center" width="50%"><img src="docs/media/guard-mismatch.gif?v=20261223" width="320" alt="기록된 답이 달라 알약에 FAIL이 남음"><br><b>기록이 다르면 <code>FAIL</code>로 남김</b></td>
+    <td align="center" width="50%"><img src="docs/media/guard-draft.gif?v=20261223-2" width="320" alt="터미널 입력 칸에 쓰던 글이 있어 보내지 않음"><br><b>터미널에 쓰던 글이 있으면 멈춤</b></td>
+    <td align="center" width="50%"><img src="docs/media/guard-mismatch.gif?v=20261223-2" width="320" alt="기록된 답이 달라 알약에 FAIL이 남음"><br><b>기록이 다르면 <code>FAIL</code>로 남김</b></td>
   </tr>
 </table>
 
@@ -207,11 +207,11 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/reply-choice-light.gif?v=20261223" width="300" alt="패널이 답장 화면으로 바뀜"><br><b>패널 전환</b> (기본값)<br><sub>패널이 그 세션의 답장 화면으로 바뀜</sub></td>
-    <td align="center" width="50%"><img src="docs/media/placement-inline.gif?v=20261223" width="300" alt="누른 줄이 그 자리에서 길어짐"><br><b>줄 안에서 펼침</b><br><sub>누른 줄이 그 자리에서 길어짐</sub></td>
+    <td align="center" width="50%"><img src="docs/media/reply-choice-light.gif?v=20261223-2" width="300" alt="패널이 답장 화면으로 바뀜"><br><b>패널 전환</b> (기본값)<br><sub>패널이 그 세션의 답장 화면으로 바뀜</sub></td>
+    <td align="center" width="50%"><img src="docs/media/placement-inline.gif?v=20261223-2" width="300" alt="누른 줄이 그 자리에서 길어짐"><br><b>줄 안에서 펼침</b><br><sub>누른 줄이 그 자리에서 길어짐</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/media/placement-card.gif?v=20261223" width="600" alt="목록 옆에 답장 카드가 떠 답을 써서 보냄"><br><b>옆에 카드</b><br><sub>목록은 두고 패널 옆에 카드가 뜸</sub></td>
+    <td align="center" colspan="2"><img src="docs/media/placement-card.gif?v=20261223-2" width="600" alt="목록 옆에 답장 카드가 떠 답을 써서 보냄"><br><b>옆에 카드</b><br><sub>목록은 두고 패널 옆에 카드가 뜸</sub></td>
   </tr>
 </table>
 
