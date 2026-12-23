@@ -293,6 +293,8 @@ final class PanelController: NSObject {
         }
         if let text = environment["AGENT_FLOAT_OPEN_REPLY_TEXT"] {
             await pause()
+            // Without the keyboard the initial focus is hit or miss; ask again so every recording shows the ring.
+            replies.requestFieldFocus()
             for end in text.indices {
                 let typed = String(text[...end])
                 replies.edit { editor in
@@ -811,6 +813,9 @@ final class PanelController: NSObject {
         // The window must contain both old and new frames so the transitioning glass is not clipped.
         applyFrame(target.union(panel.frame))
         hostingView.layoutSubtreeIfNeeded()
+        // Laying out can report the new content height and resize right here. Animating to the same size again would
+        // complete at once and shrink the window while the panel inside is still tall.
+        guard width != presentation.panelWidth || panelHeight != presentation.panelHeight else { return }
         resizeGeneration += 1
         let generation = resizeGeneration
         withAnimation(isReduced ? Motion.crossfade : Motion.spring) {

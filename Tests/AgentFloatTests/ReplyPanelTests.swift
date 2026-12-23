@@ -239,6 +239,61 @@ private final class ChangingProvider: AgentProvider {
         rig.controller.debugCollapse()
     }
 
+    /// The window must stay tall until the panel has shrunk inside it, or it cuts off the bottom edge and the buttons.
+    @Test func shrinkingKeepsTheWindowUntilThePanelSettles() async throws {
+        let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog), Self.session("b", .running)], reply: ["AGENT_FLOAT_FAKE_REPLY_STAGE_DELAY": "0.15"])
+        rig.controller.debugExpand()
+        await Self.wait(0.6)
+        try rig.openReply("a")
+        await Self.wait(0.6)
+        rig.replies.choose(0)
+        rig.controller.presentation.replyActions.primary()
+        let sending = rig.controller.presentation.panelHeight
+
+        for _ in 0..<300 where rig.controller.presentation.panelHeight >= sending { await Self.wait(0.005) }
+        #expect(rig.controller.presentation.panelHeight < sending)
+        #expect(rig.controller.panel.frame.height == sending)
+        await Self.wait(0.9)
+        #expect(rig.controller.panel.frame.height == rig.controller.presentation.panelHeight)
+        rig.controller.debugCollapse()
+    }
+
+    /// The field is the last thing in the scrolling part, which cut off the lower side of its focus ring.
+    @Test func focusRingIsCompleteBelowTheField() async throws {
+        let prompt = PendingPrompt.text(id: "t1", message: "진행할까요?")
+        let rig = await Rig([Self.session("a", .waiting, prompt: prompt)])
+        rig.controller.debugExpand()
+        await Self.wait(0.6)
+        try rig.openReply("a")
+        await Self.wait(0.6)
+        let session = try #require(rig.replies.openSession)
+        let height = rig.controller.presentation.listHeight
+        let view = NSHostingView(rootView: ReplyScreen(center: rig.replies, session: session, actions: ReplyActions(), height: height)
+            .frame(width: ReplyLayout.width).background(Color.white).environment(\.colorScheme, .light))
+        view.frame = CGRect(x: 0, y: 0, width: ReplyLayout.width, height: height)
+        let window = NSWindow(contentRect: view.frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        view.layoutSubtreeIfNeeded()
+        func field(in view: NSView) -> NSView? {
+            view is NSTextField || view is NSTextView ? view : view.subviews.lazy.compactMap(field).first
+        }
+        #expect(window.makeFirstResponder(try #require(field(in: view))))
+        await Self.wait(0.3)
+        let picture = try #require(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: picture)
+        // Blue rows down the middle of the field, clear of the text and the button: the ring's upper and lower sides.
+        let scale = CGFloat(picture.pixelsHigh) / height
+        let blue = (0..<Int((height - ReplyFooter.height + 6) * scale)).filter { y in
+            guard let color = picture.colorAt(x: Int(150 * scale), y: y)?.usingColorSpace(.sRGB) else { return false }
+            return color.blueComponent - color.redComponent > 0.2
+        }
+        let sides = blue.reduce(into: [[Int]]()) { sides, row in
+            if let last = sides.last?.last, row - last <= 4 { sides[sides.count - 1].append(row) } else { sides.append([row]) }
+        }
+        #expect(sides.map(\.count) == [sides.first?.count, sides.first?.count], "ring rows: \(blue)")
+        rig.controller.debugCollapse()
+    }
+
     /// Clicking Send does not end Hangul composition, and SwiftUI stores the text only once it ends.
     @Test func sendingCommitsTheSyllableBeingComposed() async throws {
         let rig = await Rig([Self.session("a", .waiting, prompt: Self.dialog)])

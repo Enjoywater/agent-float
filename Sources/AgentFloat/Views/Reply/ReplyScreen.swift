@@ -54,11 +54,14 @@ struct ReplyScreen: View {
                     content.background(GeometryReader { proxy in
                         Color.clear.preference(key: ReplyContentHeightKey.self, value: proxy.size.height)
                     })
+                    .padding(.bottom, ReplyLayout.focusRing)
                 }
                     .scrollBounceBehavior(.basedOnSize)
                     .onPreferenceChange(ReplyContentHeightKey.self) { actions.contentHeight($0) }
                     .frame(maxHeight: .infinity)
-                    .frame(height: max(0, height - headerHeight - ReplyFooter.height))
+                    // Reach into the gap above the footer, or scrolling clips the focus ring of a field at the end.
+                    .frame(height: max(0, height - headerHeight - ReplyFooter.height) + ReplyLayout.focusRing)
+                    .padding(.bottom, -ReplyLayout.focusRing)
             } else {
                 content
             }

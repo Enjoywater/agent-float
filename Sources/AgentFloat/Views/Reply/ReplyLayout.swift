@@ -22,6 +22,8 @@ enum ReplyLayout {
     static let contentToFooter: CGFloat = 12
     static let bottomPadding: CGFloat = 10
     static let fieldMaxLines = 5
+    /// Drawn outside the field.
+    static let focusRing: CGFloat = 3
     static let slideOffset: CGFloat = 12
     static let autoReturn: Duration = .milliseconds(1200)
     /// Text replies ask at the end, so show only the tail (design §6 implementation starting point).

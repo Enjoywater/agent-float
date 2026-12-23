@@ -24,9 +24,9 @@ struct ReplyField: View {
             }
             .overlay {
                 if isFocused {
-                    RoundedRectangle(cornerRadius: ReplyLayout.innerRadius + 1.5)
-                        .stroke(ReplyPalette.accent.opacity(0.45), lineWidth: 3)
-                        .padding(-1.5)
+                    RoundedRectangle(cornerRadius: ReplyLayout.innerRadius + ReplyLayout.focusRing / 2)
+                        .stroke(ReplyPalette.accent.opacity(0.45), lineWidth: ReplyLayout.focusRing)
+                        .padding(-ReplyLayout.focusRing / 2)
                 }
             }
             // Honor focus removal so reused fields do not retain another session's cursor.
