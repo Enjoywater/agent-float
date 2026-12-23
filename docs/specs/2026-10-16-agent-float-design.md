@@ -112,7 +112,7 @@ Ghostty·Orca 여러 터미널에서 AI 에이전트 세션(현재는 Claude Cod
 - 오탐 허용: 질문형 문장으로 끝나는 완료 보고가 대기로 보일 수 있음을 사용자가 감수함 **[사용자]**
 - 판정은 상태가 `idle`·`shell`일 때만, transcript 끝부분만 읽음 (전체 파싱 금지)
 - 백그라운드 작업 시작·예약 깨우기(`ScheduleWakeup`)는 지금 프로세스가 뜬 뒤(세션 파일 `procStart` 이후, 레코드 `timestamp` 기준) 기록된 것만 셈. `--resume`한 세션은 이 둘을 이어받지 않아(예약 깨우기는 실측) 그 흔적을 세면 끝 알림이 영영 오지 않아 진행 중으로 굳음. 시각이 없는 레코드는 셈. 평문 질문 판정은 시각 제한 없음
-- cron은 `--resume`하면 되살아나 다시 울림(실측: 종료 창에서 "작업 중단"을 골라도 되살아남) → 시각 제한 없이 셈. 등록은 CronCreate 결과 문구(`Scheduled recurring job <id>` / `Scheduled one-shot task <id>`)로 id별로 세고, `CronDelete {id}`로 그 id만 지움. 한 번짜리는 `scheduled_task_fire`(`taskId`) 기록으로 울린 뒤 지움(CronDelete 없이 저절로 지워짐). 반복은 등록 7일 뒤 만료("Auto-expires after 7 days")
+- cron은 `--resume`하면 되살아나 다시 울림(실측: 종료 창에서 "작업 중단"을 골라도 되살아남) → 시각 제한 없이 셈. 등록은 CronCreate 결과 문구(`Scheduled recurring job <id>` / `Scheduled one-shot task <id>`)로 id별로 세고, `CronDelete {id}`로 그 id만 지움. 한 번짜리는 `scheduled_task_fire`(`taskId`) 기록으로 울린 뒤 지움(CronDelete 없이 저절로 지워짐). 반복은 결과 문구에 적힌 기간 뒤 만료(2.1.302는 "Auto-expires after 7 days", 2.1.353은 30 days, R82)
 - **hook 폴백 [사용자: 허용]**: 위 판독이나 세션 파일로 못 잡는 대기 유형(예: 권한 다이얼로그가 파일에 안 찍히는 경우)이 실측으로 나오면, 상태 기록용 전역 Claude hook 설치 허용. 조건: hook 경로 제한·하드코딩 없이 모든 경로에 적용, 기존 hook과 공존, 4.0의 "외부가 써 주는 상태 디렉터리" 형태로 기록해 다른 에이전트 어댑터도 같은 방식을 재사용. 필요 없으면 설치하지 않음
 - **pid가 죽었으면 목록에서 제거** (크래시로 남은 파일 무시). pid 재사용 대비로 파일의 `procStart`와 `ps -o lstart= -p <pid>`를 비교
 - **응답 없음 의심(회색 점)**: 세션 파일 원본이 `busy`인데 transcript 파일(`~/.claude/projects/*/<sessionId>.jsonl`)의 마지막 수정이 오래됨. `statusUpdatedAt`은 상태가 바뀔 때만 갱신되므로 긴 작업 중엔 오래돼도 정상 → 기준으로 쓰지 말 것. 임계값은 빌더 재량 (출발점 10분). 4.2 보정으로 진행 표시된 자동 재개 세션(원본 `idle`)은 제외 — 깨우기 사이 공백이 길어도 정상
@@ -122,6 +122,7 @@ Ghostty·Orca 여러 터미널에서 AI 에이전트 세션(현재는 Claude Cod
 ### 4.3 세션 제목과 2행 정보
 
 - **1행 제목**: transcript jsonl의 마지막 `{"type":"ai-title","aiTitle":…}` 레코드. 파일이 수 MB일 수 있으므로 끝에서부터 읽을 것. 없으면 세션 파일의 `name`
+  - `/rename`으로 붙인 이름이 있으면 그것이 먼저: transcript의 `{"type":"custom-title","customTitle":…}`, 없으면 세션 파일의 `nameSource: "user"`인 `name`. Ghostty 탭 찾기도 같은 제목을 씀 (R81)
 - **2행**: `(에이전트 ·) [앱 아이콘] 폴더 · 대기 사유` — 앱은 이름 대신 실제 앱 아이콘 12pt로 표시(4.10), 에이전트 칸은 4.0 참고
   - 앱: Ghostty / Orca / 기타. 판별은 `ps -E -ww -p <pid>`의 `TERM_PROGRAM` (`ghostty` / `Orca`). pid별 1회만 조회해 캐시
   - 폴더: `cwd`의 마지막 경로명 (홈이면 `~`)

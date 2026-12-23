@@ -77,7 +77,7 @@ Validated with Codex 0.165.0. `--no-daemon`, separate or remote servers, and IDE
 
 Claude Code can discover sessions launched by bots or schedulers. A live process with a session file may appear even if you never opened a terminal for it. Records belonging to exited processes are excluded.
 
-Claude titles prefer the AI conversation title, then the session-file name, then the localized `Untitled session` label. Automated jobs without an AI title may retain temporary names such as `1700000000000-…-draft`. Numeric names alone do not prove automation.
+Claude titles prefer the name given with `/rename`, then the AI conversation title, then the session-file name, then the localized `Untitled session` label. Automated jobs without an AI title may retain temporary names such as `1700000000000-…-draft`. Numeric names alone do not prove automation.
 
 There is currently **no automatic manual/automated/unknown classification or filter**. Terminal attachment, ancestry, options, and working directory can help distinguish them, but a missing terminal is not conclusive: manually launched background sessions also exist.
 
@@ -189,7 +189,7 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 - Delivery sends one input at a time and verifies each screen change, then compares the recorded answer with the intended answer. If verification fails, it stops and explains why, such as an existing terminal draft or a changed question.
 - Text composers can contain faint suggestions even when empty. tmux exposes faint styling; Orca exposes actual text through `draft`, so both can check before input. Ghostty exposes neither, so delivery inserts one probe character. It continues only if the field contains that character alone. If an existing draft was found, it erases the probe and stops.
 - Replies are limited to 800 UTF-16 units for both agents, based on Claude Code's long-paste folding into `[Pasted text]`.
-- Replies beginning with `/`, `!`, or `#`, containing `@`, or spanning multiple lines must be sent in the terminal: completion or newline handling can intercept Enter.
+- Replies beginning with `/`, `!`, `#`, or `?`, containing `@`, ending with `\`, or spanning multiple lines must be sent in the terminal: completion, help, or newline handling can intercept Enter.
 - Interrupted delivery or a mismatched recording leaves red `FAIL` at the front of the pill and a `Needs attention` group at the top of the list. Clear it explicitly with `Close` or `Open in Terminal` in its failure view, or by Command-clicking the row.
 
 ### Keyboard Input
@@ -354,7 +354,7 @@ Herdr support targets the desktop app using `herdr-core` and `herdr-app`, rather
 - Failed Terminal.app/iTerm2 tab selection for an outer tmux terminal, for example after denied Automation permission, can change the tmux pane but still beep.
 - Claude session files are measured behavior, not a public schema. Unknown values remain gray.
 - Codex matches local shared app-server state to a live TUI's unique terminal title (0.165.0 validated). Separate, remote, or `--no-daemon` servers are excluded; ambiguous/renamed titles may disappear.
-- Reply screen recognition depends on measured Claude Code 2.1.309 and Codex 0.165.0 layouts. Changed screens stop delivery before input or leave a failure if input started.
+- Reply screen recognition depends on measured Claude Code 2.1.309 and 2.1.356 and Codex 0.165.0 layouts. Changed screens stop delivery before input or leave a failure if input started.
 - No automated/manual Claude session filter exists. See [Why Sessions You Did Not Launch May Appear](#why-sessions-you-did-not-launch-may-appear) for numeric or temporary job names.
 - Ghostty text probing can briefly insert/erase one character in an existing draft. Hidden, other-Space, or split tabs remain read-only.
 - Approval is always handled in the terminal; the panel shows details only.
