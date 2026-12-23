@@ -61,3 +61,17 @@
 - 문서의 링크·이미지 참조 22개, 중복 ID, JavaScript 구문을 확인했다. 브라우저 실행 오류는 없었다.
 
 이 점검은 HTML 기능소개서에 대한 것으로, 네이티브 앱 UI 전체를 재검증한 결과는 아니다.
+
+## 추가 대조 (2026-12-23)
+
+2026-10-30 이후 바뀐 기능을 README·메뉴·구현과 다시 대조해 한국어·영어 소개서에 함께 반영했다.
+
+| 기능 | 소개서 위치 | 결과 / 구현 근거 |
+|---|---|---|
+| 외부 상태 명령·확인할 것 | [사용자 설정](../agent-float-guide.html#personalize) | 누락 보완. `BoardRefresher`, `BoardSnapshot`, `StatusCommand` |
+| `Language` 메뉴 | [사용자 설정](../agent-float-guide.html#personalize) | 누락 보완. `AppLanguage`, `MenuBarController` |
+| Ghostty 탭 제목 일치, tmux 복사 모드, `?`·`\` 제한 | [지원 범위](../agent-float-guide.html#support), [FAQ](../agent-float-guide.html#questions) | 바뀐 조건 반영. `GhosttyMatcher`, `TmuxConsole`, `ReplyText` |
+| 보기만 화면의 자동 재판정 | [답장](../agent-float-guide.html#reply) | 추가. `ReplyCenter` |
+| Orca가 터미널 없이 실행한 세션 제외 | [지원 범위](../agent-float-guide.html#support), [FAQ](../agent-float-guide.html#questions) | 바뀐 동작 반영. `ClaudeCodeProvider` |
+
+브라우저에서 두 판을 320·768·1440px로 열어 가로 넘침, 카드 잘림, 중복 ID, 끊어진 문서 안 링크가 없음을 확인했고, 추가한 카드는 한국어판 라이트와 영어판 다크를 이미지로 확인했다. 새 화면 이미지나 녹화는 추가하지 않았다.
