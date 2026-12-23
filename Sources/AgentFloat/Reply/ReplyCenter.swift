@@ -56,12 +56,15 @@ final class ReplyCenter {
     @ObservationIgnored var onFailuresChange: ((Set<SessionKey>) -> Void)?
 
     @ObservationIgnored private let backend: ReplyBackend
+    @ObservationIgnored private let recheckInterval: Duration
     @ObservationIgnored private var autoReturnTask: Task<Void, Never>?
+    @ObservationIgnored private var availabilityTask: Task<Void, Never>?
     /// Delivery survives closing the view; reopening shows its current stage and prevents duplicate sends (design §4.4).
     @ObservationIgnored private var inFlight: [SessionKey: DeliveryStage] = [:]
 
-    init(backend: ReplyBackend) {
+    init(backend: ReplyBackend, recheckInterval: Duration = .seconds(3)) {
         self.backend = backend
+        self.recheckInterval = recheckInterval
     }
 
     var openKey: SessionKey? { openSession?.key }
@@ -96,6 +99,7 @@ final class ReplyCenter {
 
     func close() {
         autoReturnTask?.cancel()
+        availabilityTask?.cancel()
         openSession = nil
         phase = .editing
         noticeKind = nil
@@ -104,13 +108,23 @@ final class ReplyCenter {
 
     func refreshAvailability() {
         guard let session = openSession else { return }
-        let backend = backend
-        Task { [weak self] in
-            let verdict = await backend.availability(session)
-            guard let self, self.openKey == session.key else { return }
-            if self.availability[session.key] != verdict { DebugLog.write("reply availability session=\(session.key.sessionId) \(verdict)") }
-            self.availability[session.key] = verdict
-            self.onChange?()
+        let backend = backend, interval = recheckInterval
+        availabilityTask?.cancel()
+        availabilityTask = Task { [weak self] in
+            while true {
+                let verdict = await backend.availability(session)
+                guard !Task.isCancelled, let self, self.openKey == session.key else { return }
+                if self.availability[session.key] != verdict {
+                    DebugLog.write("reply availability session=\(session.key.sessionId) \(verdict)")
+                    self.availability[session.key] = verdict
+                    self.onChange?()
+                }
+                // Selecting the terminal tab or granting permission changes no session, so keep asking while the
+                // open reply is read-only for a reason the user can remove.
+                guard case let .readOnly(reason) = verdict, reason.canChangeWhileOpen else { return }
+                try? await Task.sleep(for: interval)
+                guard !Task.isCancelled else { return }
+            }
         }
     }
 
@@ -118,6 +132,7 @@ final class ReplyCenter {
     func recheck() {
         guard case let .result(outcome) = phase, case .notSent = outcome else { return }
         phase = .editing
+        fieldFocus.set(Self.isBodyQuestion(openSession?.prompt))
         refreshAvailability()
         onChange?()
     }
@@ -169,6 +184,8 @@ final class ReplyCenter {
               inFlight[session.key] == nil, availability[session.key].map({ $0 == .ready }) ?? true else { return }
         inFlight[session.key] = .sameQuestion
         phase = .sending(.sameQuestion)
+        // Edits are ignored until the result returns to editing; a live cursor would let the user type into nothing.
+        fieldFocus.set(false)
         onChange?()
         let backend = backend
         // This object survives for the app lifetime; strong capture avoids weak references crossing nested Sendable closures.
@@ -254,6 +271,8 @@ final class ReplyCenter {
             return
         }
         if let prompt = current.prompt, prompt.id != open.prompt?.id {
+            // A return scheduled for the previous question must not close this one.
+            autoReturnTask?.cancel()
             openSession = current
             editors[prompt.id] = ReplyEditor(prompt: prompt)
             phase = .editing
@@ -262,6 +281,11 @@ final class ReplyCenter {
             refreshAvailability()
             onChange?()
             return
+        }
+        if phase == .editing, noticeKind == .alreadyAnswered || noticeKind == .sessionEnded {
+            // The same question is waiting after all.
+            autoReturnTask?.cancel()
+            noticeKind = nil
         }
         if current != open { openSession = current }
         refreshAvailability()

@@ -1,5 +1,6 @@
 import AgentFloatCore
 import Foundation
+import Synchronization
 import Testing
 @testable import AgentFloat
 
@@ -62,6 +63,64 @@ struct ReplyCenterTests {
         #expect(center.phase == .result(.notSent(.alreadyAnswered)))
         center.sync(with: [])
         #expect(center.phase == .result(.notSent(.sessionEnded)))
+    }
+
+    /// Back-to-back prompts: the first is answered in the terminal and the next appears within the return delay.
+    @Test func aNewQuestionCancelsTheReturnToTheList() async {
+        let center = ReplyCenter(backend: DeliveryGate().backend)
+        center.open(Self.session("a", prompt: Self.dialog(id: "q-1")))
+        center.sync(with: [Self.session("a", prompt: nil, status: .running)])
+        center.sync(with: [Self.session("a", prompt: Self.dialog(id: "q-2"))])
+        try? await Task.sleep(for: ReplyLayout.autoReturn + .milliseconds(200))
+        #expect(center.openSession?.prompt?.id == "q-2")
+        #expect(center.notice != nil)
+    }
+
+    @Test func waitingAgainOnTheSameQuestionCancelsTheReturnToTheList() async {
+        let center = ReplyCenter(backend: DeliveryGate().backend)
+        center.open(Self.session("a", prompt: Self.dialog(id: "q-1")))
+        center.sync(with: [Self.session("a", prompt: nil, status: .running)])
+        center.sync(with: [Self.session("a", prompt: Self.dialog(id: "q-1"))])
+        try? await Task.sleep(for: ReplyLayout.autoReturn + .milliseconds(200))
+        #expect(center.openKey != nil)
+        #expect(center.notice == nil)
+    }
+
+    /// Text typed over an unsent result would look accepted but disappear on Recheck.
+    @Test func theFieldGivesUpTheCursorUntilRecheck() async {
+        let gate = DeliveryGate()
+        let center = ReplyCenter(backend: gate.backend)
+        center.open(Self.session("a", prompt: Self.bodyQuestion))
+        center.edit { $0.setReply("그대로 진행해 주세요") }
+        #expect(center.fieldFocus.wanted)
+        center.send()
+        #expect(!center.fieldFocus.wanted)
+        await gate.waitForCalls(1)
+        await gate.releaseAll(.notSent(.terminalDraft))
+        await Self.settle()
+        #expect(!center.fieldFocus.wanted)
+
+        center.recheck()
+        #expect(center.fieldFocus.wanted)
+        #expect(center.editor?.replyText == "그대로 진행해 주세요")
+    }
+
+    /// Selecting the Ghostty tab changes no session, so nothing else would trigger this check (v1.2 design §4.4).
+    @Test func readOnlyReplyBecomesSendableOnceTheTabIsVisible() async {
+        let visible = Mutex(false)
+        let backend = ReplyBackend(
+            availability: { _ in visible.withLock { $0 } ? .ready : .readOnly(.hiddenTab) },
+            deliver: { _, _, _, _ in .notSent(.sessionEnded) }
+        )
+        let center = ReplyCenter(backend: backend, recheckInterval: .milliseconds(20))
+        let session = Self.session("a", prompt: Self.dialog(id: "q-1"))
+        center.open(session)
+        await Self.settle()
+        #expect(center.availability[session.key] == .readOnly(.hiddenTab))
+
+        visible.withLock { $0 = true }
+        try? await Task.sleep(for: .milliseconds(200))
+        #expect(center.availability[session.key] == .ready)
     }
 
     private static let bodyQuestion = PendingPrompt.text(id: "q-text", message: "어느 쪽으로 할까요?")

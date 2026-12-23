@@ -108,7 +108,8 @@ struct SessionListContent: View {
                 } else {
                     SessionRow(
                         session: session,
-                        isUnseen: unseen.contains(session.key),
+                        // Match the pill, which shows NEW only for sessions that are done right now.
+                        isUnseen: session.status == .done && unseen.contains(session.key),
                         canNavigate: canNavigate(session),
                         now: now,
                         onActivate: { onActivate(session) },

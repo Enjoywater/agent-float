@@ -18,9 +18,10 @@ public enum PanelGeometry {
 
     /// Preserve the top and nearest side during expansion to keep the pill stationary.
     /// If anchoring would place content offscreen, visibility takes precedence.
-    public static func expandedFrame(collapsed: CGRect, expandedSize: CGSize, visible: CGRect) -> CGRect {
+    /// Pass trailing for a panel that already hangs from a corner; nil chooses the side nearest the display edge.
+    public static func expandedFrame(collapsed: CGRect, expandedSize: CGSize, visible: CGRect, trailing: Bool? = nil) -> CGRect {
         var origin = CGPoint(x: collapsed.minX, y: collapsed.maxY - expandedSize.height)
-        if collapsed.midX > visible.midX {
+        if trailing ?? (collapsed.midX > visible.midX) {
             origin.x = collapsed.maxX - expandedSize.width
         }
         // Oversized panels cannot satisfy both edges; retain the summary at top and text start at left.

@@ -29,7 +29,8 @@ struct ReplyContent: View {
                 editorContent(prompt: prompt, editor: editor)
                     .padding(.top, topStrip == nil ? 0 : style.stripToContent)
                     .opacity(isSending ? 0.45 : 1)
-                    .allowsHitTesting(!isSending && readOnly == nil)
+                    // ReplyCenter ignores edits outside editing, so controls must not look usable then.
+                    .allowsHitTesting(center.phase == .editing && readOnly == nil)
             }
             if case let .sending(stage) = center.phase {
                 DeliverySteps(current: stage).padding(.top, style.stripToContent)
@@ -305,15 +306,18 @@ struct MessageTail: View {
     let message: String
 
     @State private var showsAll = false
+    /// Height of the whole tail; long lines can wrap past the limit even when the line and character counts fit.
+    @State private var naturalHeight: CGFloat = 0
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let tail = Self.tail(of: message)
+        let isCut = Self.isCut(tail, naturalHeight: naturalHeight)
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(LanguageSettings.shared.strings.reply.lastMessage).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
                 Spacer(minLength: 0)
-                if tail.isTruncated, !showsAll {
+                if isCut, !showsAll {
                     Button(LanguageSettings.shared.strings.reply.showAll) { showsAll = true }
                         .buttonStyle(.plain)
                         .font(.system(size: 11, weight: .medium))
@@ -324,13 +328,16 @@ struct MessageTail: View {
                 .font(.system(size: 12.5))
                 .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    if !showsAll { naturalHeight = height }
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(maxHeight: showsAll ? nil : ReplyLayout.messageMaxHeight, alignment: .bottom)
                 .clipped()
                 .padding(10)
                 .background(ReplyPalette.fill(scheme), in: RoundedRectangle(cornerRadius: ReplyLayout.innerRadius))
                 .overlay(alignment: .top) {
-                    if tail.isTruncated, !showsAll {
+                    if isCut, !showsAll {
                         LinearGradient(colors: [Color(nsColor: .windowBackgroundColor).opacity(0.85), .clear], startPoint: .top, endPoint: .bottom)
                             .frame(height: ReplyLayout.messageFade)
                             .clipShape(UnevenRoundedRectangle(topLeadingRadius: ReplyLayout.innerRadius, topTrailingRadius: ReplyLayout.innerRadius))
@@ -338,6 +345,10 @@ struct MessageTail: View {
                     }
                 }
         }
+    }
+
+    static func isCut(_ tail: (text: String, isTruncated: Bool), naturalHeight: CGFloat) -> Bool {
+        tail.isTruncated || naturalHeight > ReplyLayout.messageMaxHeight
     }
 
     static func tail(of message: String) -> (text: String, isTruncated: Bool) {

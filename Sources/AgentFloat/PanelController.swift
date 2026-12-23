@@ -62,6 +62,13 @@ enum PanelContent {
     case list, reply
 }
 
+/// The mouse as the panel sees it. Tests replace it because the real one belongs to whoever is at the machine.
+@MainActor
+struct PointerState {
+    var location: () -> CGPoint = { NSEvent.mouseLocation }
+    var isPrimaryDown: () -> Bool = { NSEvent.pressedMouseButtons & 1 != 0 }
+}
+
 /// Own panel frames, hover handling, and expansion transitions.
 /// Resize windows immediately; animate only SwiftUI content (spec §4.8).
 @MainActor
@@ -76,7 +83,8 @@ final class PanelController: NSObject {
     private let model: AppModel
     private let replies: ReplyCenter
     private let card: ReplyCardController
-    private let presentation: PanelPresentation
+    let presentation: PanelPresentation
+    var pointer = PointerState()
     private let hoverTracker = HoverTracker()
     private let pillMeasurer = NSHostingView(rootView: PillMeasure(summary: AppModel.emptySummary))
     private let listMeasurer = NSHostingView(rootView: ListMeasure(groups: [], unseen: []))
@@ -101,8 +109,8 @@ final class PanelController: NSObject {
     private var previousApp: NSRunningApplication?
     /// Overlapping width/height transitions must resize only from the latest completion.
     private var resizeGeneration = 0
-    /// Open replies without keyboard input during screenshot-only debug runs.
-    private var debugHoldsReply = false
+    /// Open replies without keyboard input during screenshot-only debug runs and tests.
+    var debugHoldsReply = false
     private var didRequestAccessibility = false
 
     private enum Phase {
@@ -304,10 +312,10 @@ final class PanelController: NSObject {
     private func scheduleHoverTransition() {
         hoverTask?.cancel()
         if isHovering {
-            guard phase != .expanded, !Self.isPrimaryButtonDown else { return }
+            guard phase != .expanded, !pointer.isPrimaryDown() else { return }
             hoverTask = after(Motion.expandDelay) { controller in
                 // A button pressed during the delay indicates a drag.
-                guard !Self.isPrimaryButtonDown else { return }
+                guard !controller.pointer.isPrimaryDown() else { return }
                 controller.expand()
             }
         } else {
@@ -316,17 +324,13 @@ final class PanelController: NSObject {
         }
     }
 
-    private static var isPrimaryButtonDown: Bool {
-        NSEvent.pressedMouseButtons & 1 != 0
-    }
-
     private func mouseWentDown() {
         hoverTask?.cancel()
         DebugLog.write("mouse down phase=\(phase)")
         // performDrag can consume mouse-up; observe button state directly.
         buttonWatchTask?.cancel()
         buttonWatchTask = Task { [weak self] in
-            while Self.isPrimaryButtonDown {
+            while self?.pointer.isPrimaryDown() == true {
                 try? await Task.sleep(for: .milliseconds(50))
                 if Task.isCancelled { return }
             }
@@ -339,8 +343,8 @@ final class PanelController: NSObject {
 
     /// Resizing can lose enter/exit events; reconcile against the actual cursor position.
     private func syncHover() {
-        let pointer = NSEvent.mouseLocation
-        isHovering = panel.frame.contains(pointer) || (card.isVisible && card.panel.frame.contains(pointer))
+        let location = pointer.location()
+        isHovering = panel.frame.contains(location) || (card.isVisible && card.panel.frame.contains(location))
         guard !presentation.isDragging else { return }
         scheduleHoverTransition()
     }
@@ -353,6 +357,8 @@ final class PanelController: NSObject {
         let pill = anchor.pillFrame(size: pillSize())
         let layout = expandedLayout(pill: pill)
         presentation.pillWidth = pill.width
+        // A reply that was still collapsing leaves its wider width behind.
+        presentation.panelWidth = Layout.panelWidth
         generation += 1
         let generation = generation
         pillResizeTask?.cancel()
@@ -472,17 +478,20 @@ final class PanelController: NSObject {
     private func modelDidChange() {
         let fullWidth = Self.measurePill(pillMeasurer, summary: model.summary).width - Layout.pillPadding * 2
         presentation.summaryScale = SummaryRow.scale(for: model.summary, width: fullWidth)
+        // Not only while expanded: a failure mark must disappear with its session, or a resumed one inherits it.
+        replies.sync(with: model.sessions)
         switch phase {
         case .collapsed:
             resizePill()
         case .expanded:
-            replies.sync(with: model.sessions)
-            if !model.hasListContent {
-                collapse()
-            } else if replies.openKey != nil {
+            if replies.openKey != nil {
+                // The list stays visible beside a card and must keep fitting its rows.
+                if presentation.replyPlacement == .card, model.hasListContent { adjustExpandedHeight() }
                 adjustReplyLayout()
-            } else {
+            } else if model.hasListContent {
                 adjustExpandedHeight()
+            } else {
+                collapse()
             }
         case .collapsing:
             // Fit the window to the current pill size when collapse finishes.
@@ -492,6 +501,8 @@ final class PanelController: NSObject {
 
     /// Grow the window before content expands, but shrink after content transitions to avoid clipping.
     private func resizePill() {
+        // The saved anchor still names the old spot during a drag; dragSettled() applies the new size after the drop.
+        guard !presentation.isDragging else { return }
         let size = pillSize()
         // Recheck bounds: a position valid for the initial empty pill may not fit a wider pill.
         let onScreen = clampedAnchor(anchor, size: size)
@@ -512,7 +523,7 @@ final class PanelController: NSObject {
         }
         guard !resizeNow else { return }
         pillResizeTask = after(Motion.pillShrinkDelay) { controller in
-            guard controller.phase == .collapsed else { return }
+            guard controller.phase == .collapsed, !controller.presentation.isDragging else { return }
             controller.applyFrame(controller.anchor.pillFrame(size: controller.pillSize()))
         }
     }
@@ -636,8 +647,10 @@ final class PanelController: NSObject {
         }
         // Accept keyboard input only after an explicit reply click; do not activate the app itself.
         let keyWindow = presentation.replyPlacement == .card ? card.panel : panel
-        keyWindow.acceptsKeyInput = true
-        keyWindow.makeKey()
+        if !debugHoldsReply {
+            keyWindow.acceptsKeyInput = true
+            keyWindow.makeKey()
+        }
         // AppKit selects the first input automatically when a card appears; a focused field turns option-number keys into text.
         // Clear initial focus unless text entry was explicitly requested (final review C1).
         if !replies.fieldFocus.wanted, keyWindow.firstResponder is NSTextView { keyWindow.makeFirstResponder(nil) }
@@ -659,15 +672,22 @@ final class PanelController: NSObject {
 
     /// Reply state is already closed; restore list size and keyboard ownership for every placement.
     private func afterReplyClosed(restoreFocus: Bool) {
-        let hadCard = card.isVisible
+        // Hiding the card resigns its key status, so ask first. Without the keyboard the user has already moved on
+        // to another app, and activating the old one would pull them back.
+        let hadKeyboard = panel.isKeyWindow || card.panel.isKeyWindow
         card.hide()
         withAnimation(isReduced ? Motion.crossfade : Motion.spring) {
             presentation.content = .list
         }
         resizeExpanded(width: Layout.panelWidth, contentHeight: measureListContent())
-        releaseKeyInput(restoreFocus: restoreFocus)
-        // Removing the card does not deliver an exit event to the cursor that was over it.
-        if hadCard { syncHover() }
+        releaseKeyInput(restoreFocus: restoreFocus && hadKeyboard)
+        // The last session may have ended while its reply was open.
+        guard model.hasListContent else {
+            collapse()
+            return
+        }
+        // The open reply ignored the pointer leaving, and removing a card delivers no exit event at all.
+        syncHover()
     }
 
     /// Inline replies contribute to list height and must be measured with the list.
@@ -687,7 +707,8 @@ final class PanelController: NSObject {
         let rowTop = presentation.rowFrames[session.key].map { panel.frame.maxY - $0.minY } ?? panel.frame.maxY - Layout.panelChromeHeight
         let frame = PanelGeometry.cardFrame(
             panel: panel.frame, rowTop: rowTop, size: CGSize(width: ReplyLayout.width, height: height),
-            trailing: presentation.anchorsTrailing, visible: visible
+            // Dragging the expanded panel can move it to the other half without changing its anchored corner.
+            trailing: panel.frame.midX > visible.midX, visible: visible
         )
         card.setContrast(presentation.glassContrast)
         card.show(frame: frame, actions: presentation.replyActions, reduced: isReduced)
@@ -730,8 +751,10 @@ final class PanelController: NSObject {
         let visible = Self.visibleFrame(for: pill)
         let panelHeight = min(Layout.panelChromeHeight + contentHeight, floor(visible.height * Layout.maxHeightRatio))
         guard width != presentation.panelWidth || panelHeight != presentation.panelHeight else { return }
+        // Keep the corner the content hangs from; choosing the side again would throw a dragged panel sideways.
         let target = PanelGeometry.expandedFrame(
-            collapsed: pill, expandedSize: CGSize(width: width, height: panelHeight), visible: visible
+            collapsed: pill, expandedSize: CGSize(width: width, height: panelHeight), visible: visible,
+            trailing: presentation.anchorsTrailing
         )
         // The window must contain both old and new frames so the transitioning glass is not clipped.
         applyFrame(target.union(panel.frame))
@@ -744,7 +767,15 @@ final class PanelController: NSObject {
             presentation.listHeight = panelHeight - Layout.panelChromeHeight
         } completion: { [weak self] in
             guard let self, self.resizeGeneration == generation, self.phase == .expanded else { return }
-            self.applyFrame(target)
+            // The list may have grown again meanwhile; fit its current height, not the captured one.
+            self.applyFrame(PanelGeometry.expandedFrame(
+                collapsed: self.pillAtWindowCorner(),
+                expandedSize: CGSize(width: width, height: self.presentation.panelHeight),
+                visible: visible, trailing: self.presentation.anchorsTrailing
+            ))
+            // Narrowing can leave the pointer outside without an exit event. If it already was, a collapse is
+            // scheduled and must not start over.
+            if self.replies.openKey == nil, self.isHovering { self.syncHover() }
         }
     }
 
@@ -818,8 +849,19 @@ final class PanelController: NSObject {
         }
     }
 
+    /// Clicking a button leaves the last Hangul syllable composing, and SwiftUI has not stored it in the draft yet.
+    private func commitComposition() {
+        for window in [panel, card.panel] {
+            guard let editor = window.firstResponder as? NSTextView, editor.hasMarkedText() else { continue }
+            editor.unmarkText()
+            // Tell the input method too, or it would insert the syllable again.
+            editor.inputContext?.discardMarkedText()
+        }
+    }
+
     /// Return and the primary action perform the same operation as the visible primary button.
     private func replyPrimary() {
+        commitComposition()
         switch replies.phase {
         case .sending:
             return
@@ -897,7 +939,7 @@ final class PanelController: NSObject {
     /// Move notifications arrive continuously during dragging; persist once after release.
     private func dragSettled() {
         // Holding the button while stationary still counts as dragging.
-        if NSEvent.pressedMouseButtons & 1 != 0 {
+        if pointer.isPrimaryDown() {
             armDragSettle()
             return
         }
@@ -909,8 +951,10 @@ final class PanelController: NSObject {
         DebugLog.write("drag ended phase=\(phase) anchor=\(Self.describe(anchor))")
         // Clamp a collapsed pill immediately after an offscreen drop; defer until collapse when expanded.
         if phase == .collapsed {
+            let size = pillSize()
             presentation.anchorsTrailing = anchor.trailing
-            applyFrame(anchor.pillFrame(size: pillSize()))
+            presentation.pillWidth = size.width
+            applyFrame(anchor.pillFrame(size: size))
         }
         syncHover()
     }
