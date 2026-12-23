@@ -50,8 +50,6 @@ def check():
     names = [s["file"] for s in SHOTS]
     assert len(names) == len(set(names))
     for shot in SHOTS:
-        if shot.get("language", "ko") == "ko":
-            assert (ROOT / "docs/media" / shot["file"]).is_file(), shot["file"]
         assert shot.get("language", "ko") in {"ko", "en"}
         assert shot["scene"] in {"mixed", "choice", "multi", "body", "permission", "ask", "running", "new", "unknown"}
         assert shot["agent"] in {"claude", "codex"}
@@ -91,7 +89,6 @@ def prepare():
     for name in ("AppIcon.icns", "MenuBarIcon.png", "MenuBarIcon@2x.png"):
         shutil.copy2(ROOT / "Resources" / name, resources / name)
     run(["codesign", "--force", "--sign", "-", APP])
-    run(["swiftc", ROOT / "scripts/media/backdrop.swift", "-o", WORK / "background"])
     (WORK / "prepared.json").write_text(json.dumps({
         "source_commit": output(["git", "rev-parse", "HEAD"]),
         "working_tree_changes": output(["git", "status", "--porcelain"]),

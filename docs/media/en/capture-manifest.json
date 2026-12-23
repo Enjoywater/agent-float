@@ -1,333 +1,445 @@
 {
-  "method": "native frame sequence",
-  "fake_sessions": true,
-  "synthetic_background": true,
+  "recorded_on": "2026-12-23",
   "language": "en",
-  "shots": [
+  "method": "continuous recording of the native app's windows",
+  "content": "Native Agent Float UI with fictional sessions, simulated delivery results, and a synthetic backdrop",
+  "source_commit": "163afcc0d6353794072322f1dbc014fdf8d1ab06",
+  "source_working_tree_modified": true,
+  "macos": "26.4.1",
+  "display": "MacBook built-in display",
+  "backing_scale": 2,
+  "captures": [
     {
-      "file": "en/hero-light.gif",
-      "language": "en",
+      "file": "hero-light.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        460,
-        574
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 460,
+      "height": 574,
+      "fps": 15,
+      "frames": 104,
+      "duration_seconds": 6.94,
+      "bytes": 308782,
+      "sha256": "7a076a473c5716a07028272bb0e272bef60ed10c752cd1d2a3fe081a51ad66ed"
     },
     {
-      "file": "en/reply-choice-light.gif",
-      "language": "en",
+      "file": "reply-choice-light.gif",
       "scene": "choice",
       "agent": "codex",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 152,
+      "duration_seconds": 10.14,
+      "bytes": 735025,
+      "sha256": "9fdc155ce2eb12aaed3a0c521561f357531135fba33df169699f521eb6e02d6d"
     },
     {
-      "file": "en/hero-dark.gif",
-      "language": "en",
+      "file": "hero-dark.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        460,
-        574
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 460,
+      "height": 574,
+      "fps": 15,
+      "frames": 104,
+      "duration_seconds": 6.94,
+      "bytes": 387380,
+      "sha256": "43d44daabbeab2fcc9d320060e4b1c23572d65e150471429ac29bfdf7e6c2018"
     },
     {
-      "file": "en/reply-choice-dark.gif",
-      "language": "en",
+      "file": "reply-choice-dark.gif",
       "scene": "choice",
       "agent": "codex",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 152,
+      "duration_seconds": 10.14,
+      "bytes": 880459,
+      "sha256": "e44f9eaafcfc9a0b094100ad01feb5aa42b64160296ed794d1002d6bf81facb9"
     },
     {
-      "file": "en/reply-multi.gif",
-      "language": "en",
+      "file": "reply-multi.gif",
       "scene": "multi",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 230,
+      "duration_seconds": 15.34,
+      "bytes": 969334,
+      "sha256": "43afd424c3f2a97af68af77d4a0c9d26f8c73b495734c5ba5e1e551890b347db"
     },
     {
-      "file": "en/reply-body.gif",
-      "language": "en",
+      "file": "reply-body.gif",
       "scene": "body",
       "agent": "codex",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 188,
+      "duration_seconds": 12.54,
+      "bytes": 844990,
+      "sha256": "b86cc695d335f6f221a3b7d47a941c7422fe236ed9b9891ccd66452253e1578e"
     },
     {
-      "file": "en/reply-permission.gif",
-      "language": "en",
+      "file": "reply-permission.gif",
       "scene": "permission",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 116,
+      "duration_seconds": 7.74,
+      "bytes": 497566,
+      "sha256": "881d4b11cceadef02376bb7b7850adc056647721e6e00ea01b1b373774d15ccd"
     },
     {
-      "file": "en/guard-draft.gif",
-      "language": "en",
+      "file": "guard-draft.gif",
       "scene": "choice",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "draft",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 140,
+      "duration_seconds": 9.34,
+      "bytes": 650458,
+      "sha256": "cbe66a5e99ce9a1741abf8fcd52f92d2335717c7a381eaa1f6e03d78f1328a53"
     },
     {
-      "file": "en/guard-mismatch.gif",
-      "language": "en",
-      "scene": "choice",
-      "agent": "codex",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        720
-      ]
-    },
-    {
-      "file": "en/placement-inline.gif",
-      "language": "en",
-      "scene": "choice",
-      "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        480,
-        982
-      ]
-    },
-    {
-      "file": "en/placement-card.gif",
-      "language": "en",
+      "file": "guard-mismatch.gif",
       "scene": "choice",
       "agent": "codex",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        720,
-        680
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "mismatch",
+      "board": false,
+      "width": 480,
+      "height": 720,
+      "fps": 15,
+      "frames": 167,
+      "duration_seconds": 11.14,
+      "bytes": 661296,
+      "sha256": "e61f8a78143f6bf32a116b53b5caabf5e876b02281abc91e94cb6e20d9bb569d"
     },
     {
-      "file": "en/state-ask-light.gif",
-      "language": "en",
+      "file": "placement-inline.gif",
+      "scene": "choice",
+      "agent": "claude",
+      "theme": "light",
+      "placement": "inline",
+      "result": "delivered",
+      "board": false,
+      "width": 480,
+      "height": 982,
+      "fps": 15,
+      "frames": 152,
+      "duration_seconds": 10.14,
+      "bytes": 828605,
+      "sha256": "785b6fff8e401878f6b22c0c8e5342dcd025e1d4b8cd92d3c90f27c9f758adb5"
+    },
+    {
+      "file": "placement-card.gif",
+      "scene": "choice",
+      "agent": "codex",
+      "theme": "light",
+      "placement": "card",
+      "result": "delivered",
+      "board": false,
+      "width": 720,
+      "height": 680,
+      "fps": 15,
+      "frames": 152,
+      "duration_seconds": 10.14,
+      "bytes": 520461,
+      "sha256": "185f293898a178cfd06da623ec0312c8f92d30fcbaba40ec1e192d5a61e0321c"
+    },
+    {
+      "file": "state-ask-light.gif",
       "scene": "ask",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        348,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 348,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 55345,
+      "sha256": "11fe5659addd814a8e5dd8c31a50ddefec886ab0c07a0dbfce2395c6246f47b8"
     },
     {
-      "file": "en/state-ask-dark.gif",
-      "language": "en",
+      "file": "state-ask-dark.gif",
       "scene": "ask",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        348,
-        256
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 348,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 74801,
+      "sha256": "7910586119bd79a5f2572b997457b665535750ad9aed639f06b13fbc3e76f083"
     },
     {
-      "file": "en/state-running-light.gif",
-      "language": "en",
+      "file": "state-running-light.gif",
       "scene": "running",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        290,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 290,
+      "height": 256,
+      "fps": 15,
+      "frames": 39,
+      "duration_seconds": 2.6,
+      "bytes": 5137,
+      "sha256": "7ca5617559028bc8429ef5a59242dfa7ed6ae8c8402c8c26b7a26f9e1bd7a1fd"
     },
     {
-      "file": "en/state-running-dark.gif",
-      "language": "en",
+      "file": "state-running-dark.gif",
       "scene": "running",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        290,
-        256
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 290,
+      "height": 256,
+      "fps": 15,
+      "frames": 39,
+      "duration_seconds": 2.6,
+      "bytes": 4995,
+      "sha256": "7aa913731feaa5cee0a0fb42ca90b062751451018dd37dc10c73df235aeb97a0"
     },
     {
-      "file": "en/state-new-light.gif",
-      "language": "en",
+      "file": "state-new-light.gif",
       "scene": "new",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        416,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 416,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 48764,
+      "sha256": "ce161ca4f0099630a63633adb6bb0cae777821549f2042ee5e1007f4c34d4425"
     },
     {
-      "file": "en/state-new-dark.gif",
-      "language": "en",
+      "file": "state-new-dark.gif",
       "scene": "new",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        416,
-        256
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 416,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 65164,
+      "sha256": "a10dca720cf61dde30a402c4947a7e7cde9dc52540d0609ea699a562a28dae5b"
     },
     {
-      "file": "en/state-unknown-light.gif",
-      "language": "en",
+      "file": "state-unknown-light.gif",
       "scene": "unknown",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        290,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 290,
+      "height": 256,
+      "fps": 15,
+      "frames": 39,
+      "duration_seconds": 2.6,
+      "bytes": 4762,
+      "sha256": "20107d32bb05d892a5cf81b86fe6269f41f9b75066628cd7f277f0fe2ff1118b"
     },
     {
-      "file": "en/state-unknown-dark.gif",
-      "language": "en",
+      "file": "state-unknown-dark.gif",
       "scene": "unknown",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        290,
-        256
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 290,
+      "height": 256,
+      "fps": 15,
+      "frames": 39,
+      "duration_seconds": 2.6,
+      "bytes": 4934,
+      "sha256": "e22f22cff3ecc496ab4fb3d13a3b06bfb812056cbaadd783f4ce8c802cbf586a"
     },
     {
-      "file": "en/bg-light.gif",
-      "language": "en",
+      "file": "bg-light.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        598,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 598,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 94905,
+      "sha256": "3e6c35a84dc7ac243f0929abaa882f0d89c3ddca0a0d5f5496fa423b28c5d73a"
     },
     {
-      "file": "en/bg-dark.gif",
-      "language": "en",
+      "file": "bg-dark.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        598,
-        256
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 598,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 112410,
+      "sha256": "c274295728f757753d4a2d513b11e8b6b6b4260cd4188bd1e4d6e30d905309df"
     },
     {
-      "file": "en/bg-doc.gif",
-      "language": "en",
+      "file": "bg-doc.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        598,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 598,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 120871,
+      "sha256": "5958e6d3f1001378ada8ad06b36119be0aa7a5d35248403856e462791c36fdd4"
     },
     {
-      "file": "en/bg-sonoma.gif",
-      "language": "en",
+      "file": "bg-sonoma.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        598,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 598,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 123045,
+      "sha256": "200b81f6840b2098bbba16c84adcc745d22bf4dbb464e2e3317e37271a649104"
     },
     {
-      "file": "en/bg-code.gif",
-      "language": "en",
+      "file": "bg-code.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        598,
-        256
-      ]
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 598,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 150437,
+      "sha256": "9dcce18a3a0d663a59cd3d2846614c40e43ad39ff0ebcf8bf181b58e4f9b676e"
     },
     {
-      "file": "en/bg-vivid.gif",
-      "language": "en",
+      "file": "bg-vivid.gif",
       "scene": "mixed",
       "agent": "claude",
-      "synthetic_background": true,
-      "fake_sessions": true,
-      "frames": 3,
-      "size": [
-        598,
-        256
-      ]
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": false,
+      "width": 598,
+      "height": 256,
+      "fps": 15,
+      "frames": 78,
+      "duration_seconds": 5.2,
+      "bytes": 165352,
+      "sha256": "bf955ce5c84c8e57e09630854222763a884d0fa4e6d30bf7555a13941cb46bf1"
+    },
+    {
+      "file": "board-light.gif",
+      "scene": "mixed",
+      "agent": "claude",
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "board": true,
+      "width": 460,
+      "height": 720,
+      "fps": 15,
+      "frames": 104,
+      "duration_seconds": 6.94,
+      "bytes": 506498,
+      "sha256": "b0db63ca1024b72ed3f5e0de8c20fc9bbdde5f2af652bbbde13c8c78fb969297"
+    },
+    {
+      "file": "board-dark.gif",
+      "scene": "mixed",
+      "agent": "claude",
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "board": true,
+      "width": 460,
+      "height": 720,
+      "fps": 15,
+      "frames": 104,
+      "duration_seconds": 6.94,
+      "bytes": 656768,
+      "sha256": "3c43db5da7f462b2ae7b84ba374336b66d4c452132a5dc44a081c5b366c8e57f"
     }
   ]
 }

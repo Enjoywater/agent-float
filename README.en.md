@@ -38,8 +38,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/hero-dark.gif?v=20261030-3">
-    <img src="docs/media/en/hero-light.gif?v=20261030-3" width="460" alt="Hovering over the pill expands the session list">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/hero-dark.gif?v=20261223">
+    <img src="docs/media/en/hero-light.gif?v=20261223" width="460" alt="Hovering over the pill expands the session list">
   </picture>
   <br>
   <sub>Recordings use fictional sessions and simulated delivery results.</sub>
@@ -94,16 +94,16 @@ The collapsed pill shows counts in **waiting → running → done** order.
   <tr>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-ask-dark.gif">
-        <img src="docs/media/en/state-ask-light.gif" height="128" alt="Orange dot and ASK">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-ask-dark.gif?v=20261223">
+        <img src="docs/media/en/state-ask-light.gif?v=20261223" height="128" alt="Orange dot and ASK">
       </picture>
       <br><b>Orange · Awaiting You</b>
       <br><sub>Waiting for approval, a question dialog, or an answer to a question in the last reply</sub>
     </td>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-running-dark.gif">
-        <img src="docs/media/en/state-running-light.gif" height="128" alt="Blue dot">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-running-dark.gif?v=20261223">
+        <img src="docs/media/en/state-running-light.gif?v=20261223" height="128" alt="Blue dot">
       </picture>
       <br><b>Blue · Running</b>
       <br><sub>Working, or expected to resume through <code>/loop</code>, a scheduled wakeup, or a background job</sub>
@@ -112,16 +112,16 @@ The collapsed pill shows counts in **waiting → running → done** order.
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-new-dark.gif">
-        <img src="docs/media/en/state-new-light.gif" height="128" alt="A session finishes and shows NEW">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-new-dark.gif?v=20261223">
+        <img src="docs/media/en/state-new-light.gif?v=20261223" height="128" alt="A session finishes and shows NEW">
       </picture>
       <br><b>Green · Done</b>
       <br><sub>The turn ended and accepts further input; this does not guarantee the task succeeded</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-unknown-dark.gif">
-        <img src="docs/media/en/state-unknown-light.gif" height="128" alt="Gray dot">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/state-unknown-dark.gif?v=20261223">
+        <img src="docs/media/en/state-unknown-light.gif?v=20261223" height="128" alt="Gray dot">
       </picture>
       <br><b>Gray · Unknown</b>
       <br><sub>An unknown status value or a session that has not responded for a while</sub>
@@ -159,16 +159,16 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/reply-choice-dark.gif?v=20261030-3">
-    <img src="docs/media/en/reply-choice-light.gif?v=20261030-3" width="400" alt="Choose an answer, send it, and verify each stage before the simulated success result">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/reply-choice-dark.gif?v=20261223">
+    <img src="docs/media/en/reply-choice-light.gif?v=20261223" width="400" alt="Choose an answer, send it, and verify each stage before the simulated success result">
   </picture>
 </p>
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/en/reply-multi.gif?v=20261030-3" width="260" alt="Answer two questions in sequence and send from the review screen"><br><b>Multiple Questions</b><br><sub>Answer in order, then review and send together</sub></td>
-    <td align="center" width="33%"><img src="docs/media/en/reply-body.gif?v=20261030-3" width="260" alt="Write a reply to a question in the final message"><br><b>Questions in the Last Reply</b><br><sub>Read the last message and write your answer</sub></td>
-    <td align="center" width="33%"><img src="docs/media/en/reply-permission.gif?v=20261030-3" width="260" alt="Read approval details"><br><b>Approval Requests</b><br><sub>Details only; approve in the terminal</sub></td>
+    <td align="center" width="33%"><img src="docs/media/en/reply-multi.gif?v=20261223" width="260" alt="Answer two questions in sequence and send from the review screen"><br><b>Multiple Questions</b><br><sub>Answer in order, then review and send together</sub></td>
+    <td align="center" width="33%"><img src="docs/media/en/reply-body.gif?v=20261223" width="260" alt="Write a reply to a question in the final message"><br><b>Questions in the Last Reply</b><br><sub>Read the last message and write your answer</sub></td>
+    <td align="center" width="33%"><img src="docs/media/en/reply-permission.gif?v=20261223" width="260" alt="Read approval details"><br><b>Approval Requests</b><br><sub>Details only; approve in the terminal</sub></td>
   </tr>
 </table>
 
@@ -183,8 +183,8 @@ Codex supports `request_user_input` choices, notes under `None of the above`, se
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/en/guard-draft.gif?v=20261030-3" width="320" alt="An existing terminal draft blocks delivery"><br><b>Stop When There Is an Existing Draft</b></td>
-    <td align="center" width="50%"><img src="docs/media/en/guard-mismatch.gif?v=20261030-3" width="320" alt="A mismatched recorded answer leaves FAIL on the pill"><br><b>Keep <code>FAIL</code> When the Record Differs</b></td>
+    <td align="center" width="50%"><img src="docs/media/en/guard-draft.gif?v=20261223" width="320" alt="An existing terminal draft blocks delivery"><br><b>Stop When There Is an Existing Draft</b></td>
+    <td align="center" width="50%"><img src="docs/media/en/guard-mismatch.gif?v=20261223" width="320" alt="A mismatched recorded answer leaves FAIL on the pill"><br><b>Keep <code>FAIL</code> When the Record Differs</b></td>
   </tr>
 </table>
 
@@ -207,17 +207,24 @@ Choose `Reply View` in the menu.
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/en/reply-choice-light.gif?v=20261030-3" width="300" alt="The panel switches to a reply view"><br><b>Switch Panel</b> (default)<br><sub>The panel becomes the selected session's reply view</sub></td>
-    <td align="center" width="50%"><img src="docs/media/en/placement-inline.gif?v=20261030-3" width="300" alt="The selected row expands in place"><br><b>Expand in Row</b><br><sub>The selected row expands in place</sub></td>
+    <td align="center" width="50%"><img src="docs/media/en/reply-choice-light.gif?v=20261223" width="300" alt="The panel switches to a reply view"><br><b>Switch Panel</b> (default)<br><sub>The panel becomes the selected session's reply view</sub></td>
+    <td align="center" width="50%"><img src="docs/media/en/placement-inline.gif?v=20261223" width="300" alt="The selected row expands in place"><br><b>Expand in Row</b><br><sub>The selected row expands in place</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/media/en/placement-card.gif?v=20261030-3" width="600" alt="A reply card opens next to the list"><br><b>Side Card</b><br><sub>Keep the list and open an adjacent reply card</sub></td>
+    <td align="center" colspan="2"><img src="docs/media/en/placement-card.gif?v=20261223" width="600" alt="A reply card opens next to the list"><br><b>Side Card</b><br><sub>Keep the list and open an adjacent reply card</sub></td>
   </tr>
 </table>
 
 ## External Status Board
 
 See what needs you outside agent sessions, such as pull requests ready to merge or replies that arrived, in the same panel. The app does not produce this data; it only reads the output of a command you choose. **It is off by default.**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/en/board-dark.gif?v=20261223">
+    <img src="docs/media/en/board-light.gif?v=20261223" width="400" alt="The square and count on the pill, and the To check group in the expanded list">
+  </picture>
+</p>
 
 - A `To check` group appears right below `Awaiting you`. Clicking a row opens its `https` link in the default browser. The panel never merges or approves anything
 - The collapsed pill and summary row end with a small square and the number of to-dos. Round dots are sessions; squares are `To check`. Color means status, so this square uses the text color. When many other counts leave too little room, the whole summary row shrinks slightly. The border light, `ASK`, and `NEW` are session signals, so to-dos never turn them on
@@ -283,14 +290,14 @@ The glass pill adapts its tone to the background.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/media/en/bg-light.gif" width="260" alt="Light solid background"><br><sub>Light solid color</sub></td>
-    <td align="center"><img src="docs/media/en/bg-doc.gif" width="260" alt="A light screen with dense text"><br><sub>Light screen with text</sub></td>
-    <td align="center"><img src="docs/media/en/bg-sonoma.gif" width="260" alt="Wallpaper background"><br><sub>Wallpaper</sub></td>
+    <td align="center"><img src="docs/media/en/bg-light.gif?v=20261223" width="260" alt="Light solid background"><br><sub>Light solid color</sub></td>
+    <td align="center"><img src="docs/media/en/bg-doc.gif?v=20261223" width="260" alt="A light screen with dense text"><br><sub>Light screen with text</sub></td>
+    <td align="center"><img src="docs/media/en/bg-sonoma.gif?v=20261223" width="260" alt="Wallpaper background"><br><sub>Wallpaper</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/media/en/bg-dark.gif" width="260" alt="Dark solid background"><br><sub>Dark solid color</sub></td>
-    <td align="center"><img src="docs/media/en/bg-code.gif" width="260" alt="Code editor background"><br><sub>Code editor</sub></td>
-    <td align="center"><img src="docs/media/en/bg-vivid.gif" width="260" alt="Vivid gradient background"><br><sub>Vivid gradient</sub></td>
+    <td align="center"><img src="docs/media/en/bg-dark.gif?v=20261223" width="260" alt="Dark solid background"><br><sub>Dark solid color</sub></td>
+    <td align="center"><img src="docs/media/en/bg-code.gif?v=20261223" width="260" alt="Code editor background"><br><sub>Code editor</sub></td>
+    <td align="center"><img src="docs/media/en/bg-vivid.gif?v=20261223" width="260" alt="Vivid gradient background"><br><sub>Vivid gradient</sub></td>
   </tr>
 </table>
 

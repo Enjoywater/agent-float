@@ -38,8 +38,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.gif?v=20261030-3">
-    <img src="docs/media/hero-light.gif?v=20261030-3" width="460" alt="알약에 마우스를 올리면 세션 목록이 펼쳐지는 모습">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/hero-dark.gif?v=20261223">
+    <img src="docs/media/hero-light.gif?v=20261223" width="460" alt="알약에 마우스를 올리면 세션 목록이 펼쳐지는 모습">
   </picture>
   <br>
   <sub>화면 녹화는 가상 세션과 가상 전송 결과로 촬영했다</sub>
@@ -94,16 +94,16 @@ Claude 세션 제목은 `/rename`으로 붙인 이름, 대화의 AI 제목, 세�
   <tr>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-ask-dark.gif">
-        <img src="docs/media/state-ask-light.gif" height="128" alt="주황 점과 ASK">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-ask-dark.gif?v=20261223">
+        <img src="docs/media/state-ask-light.gif?v=20261223" height="128" alt="주황 점과 ASK">
       </picture>
       <br><b>주황 · 내 응답 대기</b>
       <br><sub>권한 승인·질문 도구, 또는 답변이 질문으로 끝난 채 멈춘 세션</sub>
     </td>
     <td align="center" width="50%">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-running-dark.gif">
-        <img src="docs/media/state-running-light.gif" height="128" alt="파랑 점">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-running-dark.gif?v=20261223">
+        <img src="docs/media/state-running-light.gif?v=20261223" height="128" alt="파랑 점">
       </picture>
       <br><b>파랑 · 진행 중</b>
       <br><sub>일하는 중이거나, <code>/loop</code>·예약 깨우기·백그라운드 작업처럼 스스로 다시 이어질 세션</sub>
@@ -112,16 +112,16 @@ Claude 세션 제목은 `/rename`으로 붙인 이름, 대화의 AI 제목, 세�
   <tr>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-new-dark.gif">
-        <img src="docs/media/state-new-light.gif" height="128" alt="진행에서 완료로 바뀌며 NEW">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-new-dark.gif?v=20261223">
+        <img src="docs/media/state-new-light.gif?v=20261223" height="128" alt="진행에서 완료로 바뀌며 NEW">
       </picture>
       <br><b>초록 · 완료</b>
       <br><sub>턴이 끝나고 다음 입력을 받을 수 있는 세션. 작업 성공을 보장하지는 않음</sub>
     </td>
     <td align="center">
       <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-unknown-dark.gif">
-        <img src="docs/media/state-unknown-light.gif" height="128" alt="회색 점">
+        <source media="(prefers-color-scheme: dark)" srcset="docs/media/state-unknown-dark.gif?v=20261223">
+        <img src="docs/media/state-unknown-light.gif?v=20261223" height="128" alt="회색 점">
       </picture>
       <br><b>회색 · 상태 확인 불가</b>
       <br><sub>모르는 상태 값이거나 오래 응답이 없는 세션</sub>
@@ -159,16 +159,16 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/media/reply-choice-dark.gif?v=20261030-3">
-    <img src="docs/media/reply-choice-light.gif?v=20261030-3" width="400" alt="선택지를 고르고 보내면 단계별로 확인한 뒤 보냈어요가 뜨는 모습">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/reply-choice-dark.gif?v=20261223">
+    <img src="docs/media/reply-choice-light.gif?v=20261223" width="400" alt="선택지를 고르고 보내면 단계별로 확인한 뒤 보냈어요가 뜨는 모습">
   </picture>
 </p>
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/media/reply-multi.gif?v=20261030-3" width="260" alt="질문 두 개에 차례로 답하고 확인 화면에서 보내기"><br><b>질문 여러 개</b><br><sub>차례로 고른 뒤 한 번에 확인하고 보냄</sub></td>
-    <td align="center" width="33%"><img src="docs/media/reply-body.gif?v=20261030-3" width="260" alt="답변 끝의 질문에 직접 써서 보내기"><br><b>답변 끝의 질문</b><br><sub>마지막 답변을 보며 직접 써서 보냄</sub></td>
-    <td align="center" width="33%"><img src="docs/media/reply-permission.gif?v=20261030-3" width="260" alt="승인 대기의 내용 보기"><br><b>승인 대기</b><br><sub>내용만 보여 줌. 승인은 터미널에서</sub></td>
+    <td align="center" width="33%"><img src="docs/media/reply-multi.gif?v=20261223" width="260" alt="질문 두 개에 차례로 답하고 확인 화면에서 보내기"><br><b>질문 여러 개</b><br><sub>차례로 고른 뒤 한 번에 확인하고 보냄</sub></td>
+    <td align="center" width="33%"><img src="docs/media/reply-body.gif?v=20261223" width="260" alt="답변 끝의 질문에 직접 써서 보내기"><br><b>답변 끝의 질문</b><br><sub>마지막 답변을 보며 직접 써서 보냄</sub></td>
+    <td align="center" width="33%"><img src="docs/media/reply-permission.gif?v=20261223" width="260" alt="승인 대기의 내용 보기"><br><b>승인 대기</b><br><sub>내용만 보여 줌. 승인은 터미널에서</sub></td>
   </tr>
 </table>
 
@@ -183,8 +183,8 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/guard-draft.gif?v=20261030-3" width="320" alt="터미널 입력 칸에 쓰던 글이 있어 보내지 않음"><br><b>터미널에 쓰던 글이 있으면 멈춤</b></td>
-    <td align="center" width="50%"><img src="docs/media/guard-mismatch.gif?v=20261030-3" width="320" alt="기록된 답이 달라 알약에 FAIL이 남음"><br><b>기록이 다르면 <code>FAIL</code>로 남김</b></td>
+    <td align="center" width="50%"><img src="docs/media/guard-draft.gif?v=20261223" width="320" alt="터미널 입력 칸에 쓰던 글이 있어 보내지 않음"><br><b>터미널에 쓰던 글이 있으면 멈춤</b></td>
+    <td align="center" width="50%"><img src="docs/media/guard-mismatch.gif?v=20261223" width="320" alt="기록된 답이 달라 알약에 FAIL이 남음"><br><b>기록이 다르면 <code>FAIL</code>로 남김</b></td>
   </tr>
 </table>
 
@@ -207,17 +207,24 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/media/reply-choice-light.gif?v=20261030-3" width="300" alt="패널이 답장 화면으로 바뀜"><br><b>패널 전환</b> (기본값)<br><sub>패널이 그 세션의 답장 화면으로 바뀜</sub></td>
-    <td align="center" width="50%"><img src="docs/media/placement-inline.gif?v=20261030-3" width="300" alt="누른 줄이 그 자리에서 길어짐"><br><b>줄 안에서 펼침</b><br><sub>누른 줄이 그 자리에서 길어짐</sub></td>
+    <td align="center" width="50%"><img src="docs/media/reply-choice-light.gif?v=20261223" width="300" alt="패널이 답장 화면으로 바뀜"><br><b>패널 전환</b> (기본값)<br><sub>패널이 그 세션의 답장 화면으로 바뀜</sub></td>
+    <td align="center" width="50%"><img src="docs/media/placement-inline.gif?v=20261223" width="300" alt="누른 줄이 그 자리에서 길어짐"><br><b>줄 안에서 펼침</b><br><sub>누른 줄이 그 자리에서 길어짐</sub></td>
   </tr>
   <tr>
-    <td align="center" colspan="2"><img src="docs/media/placement-card.gif?v=20261030-3" width="600" alt="목록 옆에 답장 카드가 떠 답을 써서 보냄"><br><b>옆에 카드</b><br><sub>목록은 두고 패널 옆에 카드가 뜸</sub></td>
+    <td align="center" colspan="2"><img src="docs/media/placement-card.gif?v=20261223" width="600" alt="목록 옆에 답장 카드가 떠 답을 써서 보냄"><br><b>옆에 카드</b><br><sub>목록은 두고 패널 옆에 카드가 뜸</sub></td>
   </tr>
 </table>
 
 ## 외부 상태 모아 보기
 
 머지할 PR이나 도착한 답장처럼 에이전트 세션 밖에서 내가 확인할 것을 같은 패널에서 본다. 앱은 이 데이터를 만들지 않고, 사용자가 정한 명령의 출력만 읽는다. **기본은 꺼져 있다.**
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/board-dark.gif?v=20261223">
+    <img src="docs/media/board-light.gif?v=20261223" width="400" alt="알약의 네모와 개수, 펼친 목록의 확인할 것 묶음">
+  </picture>
+</p>
 
 - 목록에서 `내 응답 대기` 바로 아래에 `확인할 것` 묶음이 붙는다. 줄을 누르면 연결된 `https` 주소가 기본 브라우저에서 열린다. 머지·승인 같은 동작은 하지 않는다
 - 접힌 알약과 요약 줄 끝에 작은 네모와 할 일 개수가 붙는다. 동그란 점은 세션, 네모는 `확인할 것`이다. 색은 상태를 뜻하므로 이 네모는 글자색으로 둔다. 다른 개수가 많아 자리가 모자라면 요약 줄 전체가 조금 작아진다. 테두리 빛과 `ASK`·`NEW`는 세션 신호라서 할 일이 생겨도 켜지지 않는다
@@ -283,14 +290,14 @@ Codex는 `request_user_input`의 선택지와 `None of the above`의 notes 입�
 
 <table>
   <tr>
-    <td align="center"><img src="docs/media/bg-light.gif" width="260" alt="밝은 단색 배경"><br><sub>밝은 단색</sub></td>
-    <td align="center"><img src="docs/media/bg-doc.gif" width="260" alt="글자가 많은 흰 화면"><br><sub>글자가 많은 흰 화면</sub></td>
-    <td align="center"><img src="docs/media/bg-sonoma.gif" width="260" alt="배경화면"><br><sub>배경화면</sub></td>
+    <td align="center"><img src="docs/media/bg-light.gif?v=20261223" width="260" alt="밝은 단색 배경"><br><sub>밝은 단색</sub></td>
+    <td align="center"><img src="docs/media/bg-doc.gif?v=20261223" width="260" alt="글자가 많은 흰 화면"><br><sub>글자가 많은 흰 화면</sub></td>
+    <td align="center"><img src="docs/media/bg-sonoma.gif?v=20261223" width="260" alt="배경화면"><br><sub>배경화면</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/media/bg-dark.gif" width="260" alt="어두운 단색 배경"><br><sub>어두운 단색</sub></td>
-    <td align="center"><img src="docs/media/bg-code.gif" width="260" alt="코드 편집기"><br><sub>코드 편집기</sub></td>
-    <td align="center"><img src="docs/media/bg-vivid.gif" width="260" alt="원색 그라데이션"><br><sub>원색 그라데이션</sub></td>
+    <td align="center"><img src="docs/media/bg-dark.gif?v=20261223" width="260" alt="어두운 단색 배경"><br><sub>어두운 단색</sub></td>
+    <td align="center"><img src="docs/media/bg-code.gif?v=20261223" width="260" alt="코드 편집기"><br><sub>코드 편집기</sub></td>
+    <td align="center"><img src="docs/media/bg-vivid.gif?v=20261223" width="260" alt="원색 그라데이션"><br><sub>원색 그라데이션</sub></td>
   </tr>
 </table>
 

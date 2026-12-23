@@ -490,6 +490,48 @@
       "language": "ko"
     },
     {
+      "file": "board-light.gif",
+      "scene": "mixed",
+      "board": true,
+      "agent": "claude",
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "seconds": 7,
+      "size": [
+        460,
+        720
+      ],
+      "steps": [
+        "접힌 알약의 네모와 개수 확인",
+        "펼쳐서 「확인할 것」 묶음과 꼬리말 보여주기",
+        "접기"
+      ],
+      "priority": "required",
+      "language": "ko"
+    },
+    {
+      "file": "board-dark.gif",
+      "scene": "mixed",
+      "board": true,
+      "agent": "claude",
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "seconds": 7,
+      "size": [
+        460,
+        720
+      ],
+      "steps": [
+        "접힌 알약의 네모와 개수 확인",
+        "펼쳐서 「확인할 것」 묶음과 꼬리말 보여주기",
+        "접기"
+      ],
+      "priority": "required",
+      "language": "ko"
+    },
+    {
       "file": "en/hero-light.gif",
       "scene": "mixed",
       "agent": "claude",
@@ -937,6 +979,48 @@
         "Show the fictional scene, exercise its controls, and verify the result."
       ],
       "priority": "review",
+      "language": "en"
+    },
+    {
+      "file": "en/board-light.gif",
+      "scene": "mixed",
+      "board": true,
+      "agent": "claude",
+      "theme": "light",
+      "placement": "panel",
+      "result": "delivered",
+      "seconds": 7,
+      "size": [
+        460,
+        720
+      ],
+      "steps": [
+        "Show the square and count on the pill",
+        "Expand to the To check group and footer",
+        "Collapse"
+      ],
+      "priority": "required",
+      "language": "en"
+    },
+    {
+      "file": "en/board-dark.gif",
+      "scene": "mixed",
+      "board": true,
+      "agent": "claude",
+      "theme": "dark",
+      "placement": "panel",
+      "result": "delivered",
+      "seconds": 7,
+      "size": [
+        460,
+        720
+      ],
+      "steps": [
+        "Show the square and count on the pill",
+        "Expand to the To check group and footer",
+        "Collapse"
+      ],
+      "priority": "required",
       "language": "en"
     }
   ]
