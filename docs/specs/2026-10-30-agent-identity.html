@@ -35,7 +35,7 @@ html[data-theme="dark"]{color-scheme:dark;--paper:#151b18;--ink:#ebeee6;--muted:
 <aside class="decision"><p class="section-label">RECOMMENDATION</p><h2>A안부터 작게 적용합니다.</h2><p>현재 크기를 유지하면서 <strong>모든 줄의 두 번째 행에 Claude / Codex 이름 배지</strong>를 붙입니다. 답장 헤더에도 같은 배지를 사용해, 어떤 에이전트에게 답하는지 이어서 보여 줍니다.</p><ol class="rules"><li>주황·파랑·초록 상태 점의 의미를 유지합니다. Codex 배지는 중립색, Claude 배지는 차분한 갈색을 사용하고 이름도 항상 읽을 수 있게 둡니다.</li><li>대기 → 진행 → 완료 순서와 접힌 알약의 상태별 합계를 유지합니다. 에이전트별로 그룹을 쪼개지 않습니다.</li><li>필터는 후속 선택 사항입니다. 켜서 비교할 수 있으며, 적용 시 합계도 필터 범위임을 명시합니다.</li></ol></aside>
 </section>
 <div class="boundary"><strong>이번 시안의 범위</strong>는 에이전트 종류 구분입니다. 자동화 여부는 별개의 정보입니다. 현재 직접 실행 / 자동화 분류는 구현돼 있지 않으므로, 이 시안에도 자동화 배지를 붙이지 않았습니다. 터미널 아이콘은 계속 실행 위치를 뜻합니다. CL·CX는 이 문서의 비교용 약어이며 공식 로고가 아닙니다.</div>
-<footer class="doc-footer"><span>Agent Float · 기존 280px 패널 / 13px 제목 / 11px 보조 정보 기준</span><a href="../../README.md">현재 지원 범위와 제약 보기 ↗</a></footer>
+<footer class="doc-footer"><span>Agent Float · 기존 280px 패널 / 13px 제목 / 11px 보조 정보 기준</span><a href="https://github.com/Enjoywater/agent-float/blob/main/README.md">현재 지원 범위와 제약 보기 ↗</a></footer>
 </main>
 <div class="dialog-backdrop" id="reply-dialog" hidden><section class="reply-card" role="dialog" aria-modal="true" aria-labelledby="reply-title" aria-describedby="reply-caption"><div class="reply-top"><span id="reply-agent"></span><button class="close-reply" type="button" id="close-reply" aria-label="미리보기 닫기">×</button></div><h3 id="reply-title"></h3><p class="reply-caption" id="reply-caption"></p><div class="question" id="reply-body"></div><p class="demo-note">헤더 구성 확인을 위한 미리보기입니다.<br>실제 세션 이동이나 답장 전송은 일어나지 않습니다.</p></section></div>
 <script>
