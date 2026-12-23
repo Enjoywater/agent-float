@@ -246,10 +246,15 @@ def record(shot, lane, recorder):
 
 def convert(shot, folder, begin, length, crop):
     width, height = shot["size"]
-    steps = ([f"crop={crop[0]}:{crop[1]}:{crop[2]}:{crop[3]}"] if crop else []) + [f"trim={begin:.3f}:{begin + length:.3f}", "setpts=PTS-STARTPTS", "fps=15", f"scale={width}:{height}:flags=lanczos"]
+    steps = ([f"crop={crop[0]}:{crop[1]}:{crop[2]}:{crop[3]}"] if crop else []) + [
+        # A still picture has no frames of its own: fill them in before cutting, and hold the last one to the end.
+        "fps=15", f"tpad=stop_mode=clone:stop_duration={length:.3f}", f"trim={begin:.3f}:{begin + length:.3f}", "setpts=PTS-STARTPTS", "fps=15", f"scale={width}:{height}:flags=lanczos"]
     chain = ",".join(steps) + ",split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle"
     gif = folder / Path(shot["file"]).name
     m.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", folder / "raw.mov", "-filter_complex", chain, "-loop", "0", gif])
+    seconds = float(m.output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", gif]))
+    if abs(seconds - length) > 0.1:
+        raise RuntimeError(f"the clip lasts {seconds}s instead of {length:.1f}s")
     # Nothing is recorded where the backdrop ends, which leaves pure black; the darkest backdrop is brighter.
     levels = m.output(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", gif, "-vf", "split=4[t][b][l][r];[t]crop=iw:2:0:0,scale=1:1[t];[b]crop=iw:2:0:ih-2,scale=1:1[b];[l]crop=2:ih:0:0,scale=1:1[l];[r]crop=2:ih:iw-2:0,scale=1:1[r];[t][b][l][r]hstack=4,signalstats,metadata=print:key=lavfi.signalstats.YMIN:file=-", "-f", "null", "-"])
     darkest = min(float(line.split("=")[1]) for line in levels.splitlines() if "YMIN" in line)

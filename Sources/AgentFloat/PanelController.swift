@@ -293,8 +293,8 @@ final class PanelController: NSObject {
         }
         if let text = environment["AGENT_FLOAT_OPEN_REPLY_TEXT"] {
             await pause()
-            // Without the keyboard the initial focus is hit or miss; ask again so every recording shows the ring.
-            replies.requestFieldFocus()
+            // Without the keyboard the initial focus is hit or miss, and asking a focused field again drops it.
+            if !(panel.firstResponder is NSTextView) { replies.requestFieldFocus() }
             for end in text.indices {
                 let typed = String(text[...end])
                 replies.edit { editor in
