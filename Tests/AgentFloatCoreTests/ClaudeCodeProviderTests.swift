@@ -112,6 +112,7 @@ private final class FakeInspector: ProcessInspecting, Sendable {
         status: String = "idle",
         waitingFor: String? = nil,
         name: String? = nil,
+        nameSource: String? = nil,
         statusUpdatedAt: Double? = nil,
         procStart: String? = nil,
         jobId: String? = nil
@@ -120,6 +121,7 @@ private final class FakeInspector: ProcessInspecting, Sendable {
         object["cwd"] = cwd
         object["waitingFor"] = waitingFor
         object["name"] = name
+        object["nameSource"] = nameSource
         object["statusUpdatedAt"] = statusUpdatedAt
         object["procStart"] = procStart
         object["jobId"] = jobId
@@ -169,6 +171,10 @@ private final class FakeInspector: ProcessInspecting, Sendable {
     private func noise(bytes: Int) -> String {
         let line = #"{"type":"system","subtype":"filler","content":""# + String(repeating: "x", count: 1_000) + #""}"# + "\n"
         return String(repeating: line, count: bytes / line.utf8.count + 1)
+    }
+
+    private func customTitleLine(_ title: String, sessionId: String) throws -> String {
+        try jsonLine(["type": "custom-title", "customTitle": title, "sessionId": sessionId]) + "\n"
     }
 
     private func titleLine(_ title: String, sessionId: String) throws -> String {
@@ -386,6 +392,51 @@ private final class FakeInspector: ProcessInspecting, Sendable {
         #expect(found.title == "refactor-notes")
         #expect(found.status == .done)
         #expect(found.lastActivityAt == nil)
+    }
+
+    /// Claude Code also puts the new name on the terminal tab, and Ghostty tabs are found by that title.
+    @Test func renamedSessionUsesItsNewNameForTitleAndTab() throws {
+        let id = Self.sessionId(1)
+        // After --resume the session file falls back to a derived name while the transcript keeps the user's.
+        try writeSession(pid: 4020, sessionId: id, name: "work-0a", nameSource: "derived")
+        try writeTranscriptFile(
+            sessionId: id,
+            text: try customTitleLine("바꾼 이름", sessionId: id) + titleLine("AI 제목", sessionId: id),
+            modifiedAt: Self.now
+        )
+        let inspector = FakeInspector(alive: [4020], environments: [4020: ["TERM_PROGRAM": "ghostty"]])
+
+        let found = try session(try provider(inspector).snapshot(now: Self.now), id)
+
+        #expect(found.title == "바꾼 이름")
+        #expect(found.locator == .ghostty(title: "바꾼 이름", cwd: Self.workDirectory))
+    }
+
+    /// The tail window can start between the two title records.
+    @Test func userNameInSessionFileWinsWhenTranscriptShowsOnlyTheAITitle() throws {
+        let id = Self.sessionId(1)
+        try writeSession(pid: 4021, sessionId: id, name: "바꾼 이름", nameSource: "user")
+        try writeTranscript(sessionId: id, title: "AI 제목")
+
+        let found = try session(try provider(FakeInspector(alive: [4021])).snapshot(now: Self.now), id)
+
+        #expect(found.title == "바꾼 이름")
+    }
+
+    @Test func renameSurvivesTheTailWindowMovingPastIt() throws {
+        let id = Self.sessionId(1)
+        try writeSession(pid: 4022, sessionId: id)
+        let start = try customTitleLine("바꾼 이름", sessionId: id) + titleLine("AI 제목", sessionId: id)
+        try writeTranscriptFile(sessionId: id, text: start, modifiedAt: Self.now)
+        let subject = provider(FakeInspector(alive: [4022]))
+        #expect(try session(try subject.snapshot(now: Self.now), id).title == "바꾼 이름")
+
+        try writeTranscriptFile(
+            sessionId: id,
+            text: start + noise(bytes: 300_000) + titleLine("AI 제목", sessionId: id),
+            modifiedAt: Self.now.addingTimeInterval(1)
+        )
+        #expect(try session(try subject.snapshot(now: Self.now), id).title == "바꾼 이름")
     }
 
     @Test func sessionWithoutAnyNameGetsPlaceholderTitle() throws {

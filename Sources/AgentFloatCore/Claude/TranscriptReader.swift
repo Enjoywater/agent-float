@@ -15,6 +15,8 @@ public struct TranscriptTail: Equatable, Sendable {
     public var openToolUse: OpenToolUse? = nil
     /// UUID of the record containing lastAssistantText, identifying the text question.
     public var lastAssistantId: String? = nil
+    /// The name given with /rename. Claude Code keeps recording its own title next to it.
+    public var customTitle: String? = nil
 
     public func hasLiveCron(at now: Date) -> Bool {
         cronLiveUntil.map { $0 > now } ?? false
@@ -36,7 +38,7 @@ public struct OpenToolUse: Equatable, Sendable {
 public enum TranscriptReader {
     public static let tailBytes = 262_144
     public static let titleScanLimit = 8_388_608
-    /// CronCreate result marker: Auto-expires after 7 days (2.1.302).
+    /// Used only when a CronCreate result does not say when the job expires.
     public static let recurringCronLifetime: TimeInterval = 7 * 24 * 3600
 
     /// Callers with a known title disable scanHeadForTitle to avoid rescanning up to 8 MB.
@@ -53,10 +55,11 @@ public enum TranscriptReader {
             .contentModificationDate ?? .distantPast
         var tail = parse(lines: lines, modifiedAt: modifiedAt, since: since)
 
-        if scanHeadForTitle, tail.aiTitle == nil, offset > 0 {
+        if scanHeadForTitle, tail.aiTitle == nil, tail.customTitle == nil, offset > 0 {
             try handle.seek(toOffset: 0)
             let head = try handle.read(upToCount: titleScanLimit) ?? Data()
-            tail.aiTitle = lastTitle(inHead: head)
+            tail.aiTitle = lastTitle(.ai, inHead: head)
+            tail.customTitle = lastTitle(.custom, inHead: head)
         }
         return tail
     }
@@ -96,7 +99,8 @@ public enum TranscriptReader {
             modifiedAt: modifiedAt,
             openQuestion: scan.openTools.last { $0.name == "AskUserQuestion" }.flatMap(question(from:)),
             openToolUse: scan.openTools.last.map { OpenToolUse(id: $0.id, name: $0.name, summary: summary(of: $0.input)) },
-            lastAssistantId: scan.lastAssistantId
+            lastAssistantId: scan.lastAssistantId,
+            customTitle: scan.customTitle
         )
     }
 
@@ -178,14 +182,14 @@ public enum TranscriptReader {
     }
 
     /// Scan only title records in the first 8 MB, backward; skip a truncated final line on parse failure.
-    private static func lastTitle(inHead head: Data) -> String? {
-        let marker = Data(#""ai-title""#.utf8)
+    private static func lastTitle(_ kind: TitleKind, inHead head: Data) -> String? {
+        let marker = Data("\"\(kind.rawValue)\"".utf8)
         let newline = UInt8(ascii: "\n")
         var searchEnd = head.endIndex
         while let hit = head.range(of: marker, options: .backwards, in: head.startIndex..<searchEnd) {
             let lineStart = head[..<hit.lowerBound].lastIndex(of: newline).map { $0 + 1 } ?? head.startIndex
             let lineEnd = head[hit.upperBound...].firstIndex(of: newline) ?? head.endIndex
-            if let record = jsonObject(Data(head[lineStart..<lineEnd])), let title = title(of: record) {
+            if let record = jsonObject(Data(head[lineStart..<lineEnd])), let title = title(kind, of: record) {
                 return title
             }
             searchEnd = hit.lowerBound
@@ -193,9 +197,20 @@ public enum TranscriptReader {
         return nil
     }
 
-    private static func title(of record: [String: Any]) -> String? {
-        guard record["type"] as? String == "ai-title",
-              let title = record["aiTitle"] as? String, !title.isEmpty else { return nil }
+    private enum TitleKind: String {
+        case ai = "ai-title", custom = "custom-title"
+
+        var field: String {
+            switch self {
+            case .ai: "aiTitle"
+            case .custom: "customTitle"
+            }
+        }
+    }
+
+    private static func title(_ kind: TitleKind, of record: [String: Any]) -> String? {
+        guard record["type"] as? String == kind.rawValue,
+              let title = record[kind.field] as? String, !title.isEmpty else { return nil }
         return title
     }
 
@@ -227,6 +242,7 @@ public enum TranscriptReader {
         }
 
         var aiTitle: String?
+        var customTitle: String?
         var lastAssistantText: String?
         var lastAssistantId: String?
         /// Unresolved tool calls in invocation order.
@@ -254,7 +270,9 @@ public enum TranscriptReader {
         mutating func consume(_ record: [String: Any]) {
             switch record["type"] as? String {
             case "ai-title":
-                aiTitle = TranscriptReader.title(of: record) ?? aiTitle
+                aiTitle = TranscriptReader.title(.ai, of: record) ?? aiTitle
+            case "custom-title":
+                customTitle = TranscriptReader.title(.custom, of: record) ?? customTitle
             case "assistant":
                 consumeAssistant(record)
             case "user":
@@ -334,6 +352,7 @@ public enum TranscriptReader {
                     guard let text = TranscriptReader.text(of: result) else { continue }
                     collectCron(in: text, scheduledAt: TranscriptReader.timestamp(of: record))
                     if !beforeSince { collectStarted(in: text) }
+                    collectStopped(in: text)
                 }
                 if !results.isEmpty { isPrompt = false }
             } else {
@@ -356,6 +375,20 @@ public enum TranscriptReader {
             if let match = text.firstMatch(of: /^\s*Async agent launched successfully[\s\S]*?agentId: ([A-Za-z0-9]+)/) {
                 startedTaskIds.insert(String(match.output.1))
             }
+            if let match = text.firstMatch(of: /^\s*Workflow launched in background\. Task ID: ([A-Za-z0-9_-]+)/) {
+                startedTaskIds.insert(String(match.output.1))
+            }
+            // SendMessage wakes a finished agent under its old ID; forget that end or the new run looks finished.
+            if let match = text.firstMatch(of: /^\s*\{"success":true,"message":"Resuming agent[\s\S]*?"resumedAgentId":"([A-Za-z0-9_-]+)"/) {
+                startedTaskIds.insert(String(match.output.1))
+                finishedTaskIds.remove(String(match.output.1))
+            }
+        }
+
+        /// TaskStop sends no task-notification for shells, so its own result is the only record of the end (2.1.356).
+        private mutating func collectStopped(in text: String) {
+            guard let match = text.firstMatch(of: /^\s*\{"message":"Successfully stopped task: ([A-Za-z0-9_-]+)/) else { return }
+            finishedTaskIds.insert(String(match.output.1))
         }
 
         /// Count successful CronCreate results rather than calls: the result carries ID/repeat state and excludes failures.
@@ -365,7 +398,9 @@ public enum TranscriptReader {
             let isRecurring = match.output.1 == "recurring job"
             var expiresAt = Date.distantFuture
             if isRecurring, let scheduledAt {
-                expiresAt = scheduledAt.addingTimeInterval(TranscriptReader.recurringCronLifetime)
+                // The lifetime has changed between versions (7 days, then 30), so trust what this result says.
+                let days = text.firstMatch(of: /Auto-expires after (\d{1,4}) days?/).flatMap { Double($0.output.1) }
+                expiresAt = scheduledAt.addingTimeInterval(days.map { $0 * 24 * 3600 } ?? TranscriptReader.recurringCronLifetime)
             }
             cronJobs[String(match.output.2)] = CronJob(isRecurring: isRecurring, expiresAt: expiresAt)
         }

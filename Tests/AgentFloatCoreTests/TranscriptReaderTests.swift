@@ -35,6 +35,25 @@ import Testing
         #expect(tail.aiTitle == "새 제목")
     }
 
+    private let customTitleFront = #"{"type":"custom-title","customTitle":"바꾼 이름","sessionId":"00000000-0000-4000-8000-000000000001"}"# + "\n"
+
+    @Test func customTitleIsReadSeparatelyFromTheAITitle() throws {
+        let url = try writeTemp(customTitleFront + aiTitleFront)
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        let tail = try TranscriptReader.read(url: url)
+        #expect(tail.customTitle == "바꾼 이름")
+        #expect(tail.aiTitle == "앞쪽 제목")
+    }
+
+    @Test func customTitleFoundBeyondTailWindow() throws {
+        let url = try writeTemp(customTitleFront + aiTitleFront + noise(bytes: 300_000))
+        defer { try? FileManager.default.removeItem(at: url) }
+
+        #expect(try TranscriptReader.read(url: url).customTitle == "바꾼 이름")
+        #expect(try TranscriptReader.read(url: url, scanHeadForTitle: false).customTitle == nil)
+    }
+
     @Test func titleFoundBeyondTailWindow() throws {
         let url = try writeTemp(aiTitleFront + noise(bytes: 300_000))
         defer { try? FileManager.default.removeItem(at: url) }
@@ -210,6 +229,55 @@ import Testing
         #expect(tail.pendingBackgroundTaskIds.isEmpty)
     }
 
+    private func toolResult(_ text: String) throws -> String {
+        let block: [String: Any] = ["type": "tool_result", "tool_use_id": "toolu_sample", "content": text]
+        let record: [String: Any] = ["type": "user", "message": ["role": "user", "content": [block]]]
+        return String(decoding: try JSONSerialization.data(withJSONObject: record), as: UTF8.self)
+    }
+
+    private func finished(_ id: String) -> String {
+        #"{"type":"queue-operation","operation":"enqueue","content":"<task-notification>\n<task-id>"# + id
+            + #"</task-id>\n<status>completed</status>\n</task-notification>"}"#
+    }
+
+    /// TaskStop reports the end only in its own result; no task-notification follows (2.1.356).
+    @Test func stoppedTaskIsNotPending() throws {
+        let start = try toolResult("Command running in background with ID: bgsample01. Output is being written to: /sample/out")
+        let stop = try toolResult(#"{"message":"Successfully stopped task: bgsample01 (sleep 600)","task_id":"bgsample01","task_type":"local_bash","command":"sleep 600"}"#)
+
+        #expect(parse([start, stop]).pendingBackgroundTaskIds.isEmpty)
+    }
+
+    @Test func stoppingOneTaskKeepsTheOther() throws {
+        let tail = parse([
+            try toolResult("Command running in background with ID: bgsample01."),
+            try toolResult("Command running in background with ID: bgsample02."),
+            try toolResult(#"{"message":"Successfully stopped task: bgsample01 (sleep 600)","task_id":"bgsample01"}"#),
+        ])
+        #expect(tail.pendingBackgroundTaskIds == ["bgsample02"])
+    }
+
+    /// SendMessage wakes a finished agent under its old ID, so an earlier end must not hide the new run.
+    @Test func resumedAgentIsPendingUntilItFinishesAgain() throws {
+        var lines = [
+            try toolResult("Async agent launched successfully.\nagentId: a24dae7077aebe855 (use SendMessage to continue)"),
+            finished("a24dae7077aebe855"),
+            try toolResult(#"{"success":true,"message":"Resuming agent a24dae7","resumedAgentId":"a24dae7077aebe855","pin":{"id":"a24dae7077aebe855"}}"#),
+        ]
+        #expect(parse(lines).pendingBackgroundTaskIds == ["a24dae7077aebe855"])
+
+        lines.append(finished("a24dae7077aebe855"))
+        #expect(parse(lines).pendingBackgroundTaskIds.isEmpty)
+    }
+
+    @Test func workflowPendingUntilNotified() throws {
+        var lines = [try toolResult("Workflow launched in background. Task ID: wkki10u6r\nSummary: 검증")]
+        #expect(parse(lines).pendingBackgroundTaskIds == ["wkki10u6r"])
+
+        lines.append(finished("wkki10u6r"))
+        #expect(parse(lines).pendingBackgroundTaskIds.isEmpty)
+    }
+
     // MARK: Scheduled wakeups
 
     @Test func scheduleWakeupAfterLastPromptIsPending() {
@@ -275,6 +343,14 @@ import Testing
         #expect(tail.cronLiveUntil == scheduledAt.addingTimeInterval(7 * 24 * 3600))
         #expect(tail.hasLiveCron(at: scheduledAt.addingTimeInterval(6 * 24 * 3600)) == true)
         #expect(tail.hasLiveCron(at: scheduledAt.addingTimeInterval(8 * 24 * 3600)) == false)
+    }
+
+    /// The lifetime depends on the Claude Code version: 7 days in 2.1.302, 30 days in 2.1.353.
+    @Test func recurringCronUsesTheLifetimeItReports() throws {
+        let scheduledAt = try Date("2026-12-14T09:02:10Z", strategy: .iso8601)
+        let line = #"{"type":"user","timestamp":"2026-12-14T09:02:10Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_cron","content":"Scheduled recurring job a68de16f (Every 4 minutes). Next run: Dec 14 6:05pm. Auto-expires after 30 days. Use CronDelete to cancel sooner."}]}}"#
+
+        #expect(parse([line]).cronLiveUntil == scheduledAt.addingTimeInterval(30 * 24 * 3600))
     }
 
     @Test func oneShotOrUnstampedCronHasNoExpiry() {

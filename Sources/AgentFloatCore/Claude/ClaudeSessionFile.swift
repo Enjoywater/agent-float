@@ -9,6 +9,8 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
     public let status: String?
     public let waitingFor: String?
     public let name: String?
+    /// "user" for a name given by the user; other values mark names Claude Code made up.
+    public let nameSource: String?
     public let statusUpdatedAt: Double?
     public let procStart: String?
     public let jobId: String?
@@ -18,7 +20,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case pid, sessionId, cwd, kind, status, waitingFor, name, statusUpdatedAt, procStart, jobId
+        case pid, sessionId, cwd, kind, status, waitingFor, name, nameSource, statusUpdatedAt, procStart, jobId
     }
 
     public init(from decoder: Decoder) throws {
@@ -31,6 +33,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
         status = try? container.decodeIfPresent(String.self, forKey: .status)
         waitingFor = try? container.decodeIfPresent(String.self, forKey: .waitingFor)
         name = try? container.decodeIfPresent(String.self, forKey: .name)
+        nameSource = try? container.decodeIfPresent(String.self, forKey: .nameSource)
         statusUpdatedAt = try? container.decodeIfPresent(Double.self, forKey: .statusUpdatedAt)
         procStart = try? container.decodeIfPresent(String.self, forKey: .procStart)
         jobId = try? container.decodeIfPresent(String.self, forKey: .jobId)
@@ -45,6 +48,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
         status: String? = nil,
         waitingFor: String? = nil,
         name: String? = nil,
+        nameSource: String? = nil,
         statusUpdatedAt: Double? = nil,
         procStart: String? = nil,
         jobId: String? = nil
@@ -56,6 +60,7 @@ public struct ClaudeSessionFile: Decodable, Equatable, Sendable {
         self.status = status
         self.waitingFor = waitingFor
         self.name = name
+        self.nameSource = nameSource
         self.statusUpdatedAt = statusUpdatedAt
         self.procStart = procStart
         self.jobId = jobId

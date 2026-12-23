@@ -113,13 +113,16 @@ public final class ClaudeCodeProvider: AgentProvider, AnswerRecordReading, Senda
         let tail = transcript.map { withSubagentActivity($0, of: file, now: now) }
         let derived = ClaudeStatusDeriver.derive(file: file, tail: tail, now: now)
         let cwd = Self.nonEmpty(file.cwd) ?? homeDirectory
-        let placement = placement(of: file, aiTitle: tail?.aiTitle, cwd: cwd, state: &state, touched: &touched)
+        // A name chosen by the user wins, as it does on the terminal tab. The session file loses it after --resume,
+        // while the transcript window can miss it, so accept it from either.
+        let sessionTitle = tail?.customTitle ?? (file.nameSource == "user" ? Self.nonEmpty(file.name) : nil) ?? tail?.aiTitle
+        let placement = placement(of: file, tabTitle: sessionTitle, cwd: cwd, state: &state, touched: &touched)
         let statusSince = statusSince(of: file, status: derived.status, now: now, state: &state, touched: &touched)
 
         return AgentSession(
             key: SessionKey(providerId: id, sessionId: file.sessionId),
             agentName: "Claude",
-            title: tail?.aiTitle ?? Self.nonEmpty(file.name) ?? "",
+            title: sessionTitle ?? Self.nonEmpty(file.name) ?? "",
             cwd: cwd,
             status: derived.status,
             waitReason: derived.waitReason,
@@ -152,7 +155,7 @@ public final class ClaudeCodeProvider: AgentProvider, AnswerRecordReading, Senda
 
     private func placement(
         of file: ClaudeSessionFile,
-        aiTitle: String?,
+        tabTitle: String?,
         cwd: String,
         state: inout Caches,
         touched: inout Touched
@@ -173,7 +176,7 @@ public final class ClaudeCodeProvider: AgentProvider, AnswerRecordReading, Senda
         if let herdr = context.herdr { return (.herdr, .herdr(herdr)) }
         switch context.program {
         case "ghostty":
-            return (.ghostty, .ghostty(title: aiTitle, cwd: cwd))
+            return (.ghostty, .ghostty(title: tabTitle, cwd: cwd))
         case "Orca":
             // Preserve Orca's icon when exact tab mapping fails, falling back to raising the app.
             return (.orca, Self.orcaLocator(paneKey: context.paneKey, handle: context.orcaHandle) ?? fallback)
@@ -262,8 +265,11 @@ public final class ClaudeCodeProvider: AgentProvider, AnswerRecordReading, Senda
             return state.transcripts[location.path].map { ReadTranscript(path: location.path, tail: $0.tail) }
         }
         // Retain known titles after title records slide outside the tail window.
-        tail.aiTitle = tail.aiTitle ?? knownTitle
-        if let title = tail.aiTitle { state.titles[sessionId] = title }
+        tail.aiTitle = tail.aiTitle ?? knownTitle?.ai
+        tail.customTitle = tail.customTitle ?? knownTitle?.custom
+        if tail.aiTitle != nil || tail.customTitle != nil {
+            state.titles[sessionId] = KnownTitles(ai: tail.aiTitle, custom: tail.customTitle)
+        }
         state.transcripts[location.path] = CachedTail(stamp: location.stamp, since: since, tail: tail)
         return ReadTranscript(path: location.path, tail: tail)
     }
@@ -386,6 +392,11 @@ private struct CachedTail {
     let tail: TranscriptTail
 }
 
+private struct KnownTitles {
+    let ai: String?
+    let custom: String?
+}
+
 private struct StatusFirstSeen {
     let status: AgentStatus
     let since: Date
@@ -410,7 +421,7 @@ private struct Caches {
     var lastGoodFiles: [String: ClaudeSessionFile] = [:]
     var transcriptPaths: [String: String] = [:]
     var transcripts: [String: CachedTail] = [:]
-    var titles: [String: String] = [:]
+    var titles: [String: KnownTitles] = [:]
     var terminals: [ProcessKey: TerminalContext] = [:]
     var statusFirstSeen: [String: StatusFirstSeen] = [:]
 
